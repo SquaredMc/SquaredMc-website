@@ -18,8 +18,10 @@ export default function App() {
                 // NearEmpty is relative ("nearempty/", not "/nearempty/") for the
                 // same reason vite.config.ts uses base './': it has to resolve
                 // on squaredmc.com and on the github.io project-path fallback.
+                // Netti lives on its own domain, so its link is absolute.
                 navItems={[
                     { label: "NearEmpty", href: "nearempty/" },
+                    { label: "Netti", href: "https://netti-app.com/" },
                     { label: "Contact", href: "#contact" },
                 ]}
                 squaresCompressTo={SQUARES_SLICE}
