@@ -316,11 +316,18 @@ and restart its 2.6s. With `prefers-reduced-motion` nothing autoplays.
 | --- | --- | --- |
 | NearEmpty | car setup, prices, map | NearEmpty repo `docs/screenshots/website/` (05, 06, 09), iPhone 18 Pro, 17 Nov |
 | Netti | salary, take home, breakdown | Netti 3.2.1 native, Screenshots scheme run of 19 Nov (dark): `firstrun-1-1`, `takehome-1`, `takehome-2` |
-| Climber | home, level, results | Climber repo `docs/screenshots/`: `home-open-after`, `level-after` (26 Nov), `phase3/results` (22 Nov) |
+| Climber | home, forest with the Gloop, results | Climber `main` at `a92b55e`, 29 Nov, at 786x1704: `tools/capture_home.gd` (`home-open`) and `tools/capture_screens.gd` (`forest`, `results`) |
 
 NearEmpty and Netti are 1206x2622 captures resized to 560px wide (2x the
-280px screen), WebP q82. Climber's are 393x852, kept as lossless WebP without
-upscaling (see Open TODOs). Icons are 128px WebP from each app's 1024px icon.
+280px screen), WebP q82. Climber's are 786x1704 (2x) captures resized the same
+way, WebP q90. Icons are 128px WebP from each app's 1024px icon.
+
+Climber's tools save at 393x852 and crop to that width, so the 2x captures came
+from a scratch copy of the repo with the crop in both tools' `_save()` changed
+to 786x1704 and `OUT` pointed elsewhere; the repo itself is untouched. Each
+tool then runs with `--resolution 786x1704` (on a 2x Mac screen the window is
+393x852 points). They need a window, not `--headless`.
+
 The copies in `public/nearempty/assets/screenshots/` (13 Nov) and
 `public/climber/assets/screenshots/` (22 Nov) are older and untouched; they
 belong to those sites. Netti's raw captures sit uncommitted in the Netti repo's
@@ -521,12 +528,6 @@ the domain's DNS to Vercel. `base: './'` needs no change.
 
 ## Open TODOs
 
-- **Climber's screens are 1x.** The newest Climber captures (26 Nov home and
-  level, 22 Nov results) are 393x852, so on a 2x screen they're drawn about
-  1.4x up and look a little soft next to NearEmpty and Netti. The Climber
-  repo's `tools/capture_home.gd` and `tools/capture_screens.gd` take them;
-  shooting at 2x (or 3x) and swapping the three files in `public/work/climber/`
-  fixes it. The results screen also predates the 26 Nov 3px body outline.
 - **When Climber ships:** add `storeUrl` to its entry in `src/lib/work.ts`.
   The "Coming soon" tag and marker disappear and the badge appears. The marker
   carries `data-go-live="app-store-badge"`, like the Climber site, so a search

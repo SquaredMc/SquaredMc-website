@@ -117,7 +117,7 @@ export const WORK_APPS: WorkApp[] = [
             },
             {
                 src: "work/climber/2-level.webp",
-                alt: "A Climber level in the forest world, hopping up between platforms",
+                alt: "Climbing the forest world between platforms, with the Gloop rising below",
             },
             {
                 src: "work/climber/3-results.webp",
