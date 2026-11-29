@@ -114,8 +114,19 @@ than `hidden` means the panel is never a scroll container, so focusing a link
 in a parked pane can't scroll the panes sideways.
 
 `onSettledPaneChange` reports which pane is settled (fully arrived and not yet
-leaving), or `null` mid-handoff, using `settledPaneAt` in `handoff.ts`. It
-fires only on change, and never in the reduced-motion branch.
+leaving), or `null` mid-handoff, using `settledPaneAt` in `handoff.ts`.
+`onCurrentPaneChange` reports the pane on screen, never `null`: the leaving one
+until it's gone at the handoff's midpoint, then the arriving one
+(`currentPaneAt`). Both fire only on change, and never in the reduced-motion
+branch.
+
+`overlay` is a layer that stays put across a run of panes while they hand off
+underneath it. It arrives exactly as its first pane does and leaves exactly as
+its last does (`spanKeyframes`, which `paneKeyframes` is the one-pane case of),
+is laid out like a pane, and lets pointer events through to the panes, so
+anything clickable in it takes them back with `pointer-events: auto`. The work
+panes' shared rail is the one user. It isn't rendered in the reduced-motion
+branch.
 
 #### The squares slice
 
@@ -254,20 +265,46 @@ Panes 2-5 of the stage (`WorkPane.tsx`, content in `lib/work.ts`, layout in
 
 ### Layout
 
-Desktop (max-width 1180): copy on the left — "Selected work · 01 / 04", the
-icon (52px, radius 12) beside the name as the `h2`, the tagline, the
-description, the action row — then the four-segment progress rail. Each rail
-segment links to that pane's anchor; the lit one is `aria-current`.
+Desktop (max-width 1180): copy on the left, then the phone. All four panes,
+What's next included, are one template: "Selected work · 01 / 04", the icon
+(52px, radius 12) beside the name as the `h2`, the tagline, the description,
+the action row, then the four-segment progress rail. Each rail segment links
+to that pane's anchor; the lit one is `aria-current`. What's next has an
+empty square in the icon's place (4px white border, square corners: the big
+empty square's frame at icon size) and its email address as the action row.
 
-The rail is in the same place on every pane, so it doesn't jump up or down
-from one pane to the next: 24px above the footer, level with the phone's
-bottom edge. The copy column fills the pane's height, the rail is pinned to
-its bottom, and the text is centred in the room above it. That's done with
-auto margins rather than centring, because auto margins never go negative:
-text taller than the room starts at the top and runs towards the rail instead
-of rising into the squares strip. Under 740px tall the description drops out
-(What's next's too) so the text always fits above the rail. (It still slides
-sideways with its pane in a handoff; every pane carries its own copy.)
+Every row lands at the same height on every pane, so nothing moves from one
+pane to the next:
+
+- The text is anchored at the top, not centred, so it starts at the same
+  place on every pane, and a longer row can only push down what's under it.
+  It starts as if a 300px block (the template's height at 1440 wide; 220px
+  under 740px tall) were centred above the rail, but never less than 24px
+  under the squares strip. `.work-pane` is a size container so `100cqh` is
+  its height.
+- The rows whose content varies get a fixed height: the title row is the
+  icon's 52px, the tagline one line (two between 700 and 759px, where
+  Climber's needs two), the description two lines (three between 700 and
+  959px), the action row the badge's 48px.
+- The copy is written to fit those rows. NearEmpty's description was cut from
+  three lines to two for it; a new description should stay within two lines
+  at 1440 wide (about 125 characters).
+- The rail is pinned 24px above the footer, level with the phone's bottom
+  edge.
+
+Under 740px tall the description drops out of every pane so the text fits
+above the rail. The one row that can still differ is the action row, last
+before the rail: Netti's badge, Android marker and Visit wrap to two lines
+between 700 and 959px, which moves nothing.
+
+The rail doesn't travel with the panes either. With motion there is one rail,
+`WorkRail`, in a layer over the panes (the stage's `overlay`), and it stays
+still while they hand off underneath it: it arrives with NearEmpty, holds
+through Netti and Climber, and leaves with What's next, and only its lit
+segment changes, as each next pane starts arriving. `WorkRail` is an otherwise
+empty work pane, so the same CSS puts it exactly where each pane's own rail
+sat. The panes keep their own rails for reduced motion and hide them
+otherwise; on phones they keep the rail's place as top padding instead.
 
 Nothing goes above the panel's top edge. The hero's squares layer
 (`z-index: 2`) paints over the whole stage, because the stage's sticky frame is
@@ -301,16 +338,19 @@ the pane's height if that's less, centred in the visible pane.
 Between 700 and 959px the phone is up to 250px and the rail shows numbers only.
 
 Phones (under 700px): the rail moves to the top as numbers, so it's in the
-same place on every pane there too; the description (except What's next's)
-drops; the name is 32px with a 40px icon; the tagline is 17px. Under the copy
-a phone had only about 190px of height at 375x812 (the footer hid 250px of a
-440px phone), so the phone sits beside the copy instead. The rail, eyebrow and
-title keep the full width. The tagline and action row take the left column (at
-least 150px; the markers wrap there and the badge is 40px tall, Apple's
-minimum). The phone takes the right column, from the tagline to 16px above the
-footer, with the screen buttons in a row under it. `.work-copy` is
-`display: contents` so its children sit on the pane's grid. What's next stays
-one column, its square filling whatever height is left under the copy.
+same place on every pane; the description drops out of every pane, What's
+next's included; the name is 32px with a 40px icon; the tagline is 17px.
+Under the copy a phone had only about 190px of height at 375x812 (the footer
+hid 250px of a 440px phone), so the phone sits beside the copy instead. The
+rail, eyebrow and title keep the full width. The tagline and action row take
+the left column (at least 150px; the markers wrap there and the badge is 40px
+tall, Apple's minimum). Every tagline gets three lines there, the most
+Climber's needs, so the action rows all start at the same height. The phone
+takes the right column, from the tagline to 16px above the footer, with the
+screen buttons in a row under it. `.work-copy` is `display: contents` so its
+children sit on the pane's grid. What's next stays one column (its email
+address wouldn't fit the narrow one), its square filling whatever height is
+left under the copy.
 
 | window | phone width |
 | --- | --- |
@@ -471,7 +511,8 @@ pacing change: `#work` landed at 3573px, i.e. 812px of hero plus 340dvh
   desktop, under it on phones, where the description comes back because a
   stacked page has no panel height to save. No screen autoplays (clicks and
   the screen buttons still work), and the squares keep the default palette
-  because the stage never reports a settled pane in this branch.
+  because the stage never reports a settled pane in this branch. There's no
+  shared rail: each work pane shows its own, under its copy.
 - `index.css` clamps any remaining animation/transition durations.
 
 ## Deployment

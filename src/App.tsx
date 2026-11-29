@@ -5,7 +5,7 @@ import ScrollHandoffSection, {
     TextPane,
     ContactPane,
 } from "./components/ScrollHandoffSection"
-import { WorkPane, NextPane } from "./components/WorkPane"
+import { WorkPane, NextPane, WorkRail } from "./components/WorkPane"
 import { SQUARES_SLICE, FOOTER_HEIGHT } from "./lib/layout"
 import { DEFAULT_PALETTE, type SquarePalette } from "./lib/palette"
 import { NEXT_ANCHOR, WORK_APPS } from "./lib/work"
@@ -24,6 +24,9 @@ export default function App() {
         setSettled(i)
         if (i !== null) setLastSettled(i)
     }, [])
+    // The pane on screen, for the shared rail's lit segment: it switches as
+    // the next pane starts arriving, not once it has settled.
+    const [current, setCurrent] = useState(0)
 
     // Work panes tint the squares; every other pane, What's next included,
     // gets today's white plus RGB primaries.
@@ -62,6 +65,14 @@ export default function App() {
             <ScrollHandoffSection
                 squaresSlice={SQUARES_SLICE}
                 onSettledPaneChange={onSettledPaneChange}
+                onCurrentPaneChange={setCurrent}
+                // One progress rail for the work panes, from the first app to
+                // What's next, that stays still while they hand off.
+                overlay={{
+                    from: FIRST_WORK_PANE,
+                    to: FIRST_WORK_PANE + WORK_APPS.length,
+                    content: <WorkRail active={current - FIRST_WORK_PANE} />,
+                }}
                 paneAnchors={[
                     undefined,
                     undefined,

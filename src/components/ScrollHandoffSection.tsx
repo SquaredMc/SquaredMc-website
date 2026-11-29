@@ -51,9 +51,11 @@ import {
     type ReactNode,
 } from "react"
 import {
+    currentPaneAt,
     paneKeyframes,
     paneRestStart,
     settledPaneAt,
+    spanKeyframes,
     stageRunway,
     type BezierEase,
 } from "../lib/handoff"
@@ -137,6 +139,22 @@ export interface ScrollHandoffSectionProps {
      * nothing is pinned and no pane is "the" pane.
      */
     onSettledPaneChange?: (index: number | null) => void
+    /**
+     * Called with the index of the pane on screen whenever that changes: the
+     * settled one, the leaving one until it's gone, then the arriving one
+     * (currentPaneAt). Never null. Not called in the reduced-motion branch.
+     */
+    onCurrentPaneChange?: (index: number) => void
+    /**
+     * A layer that stays put across panes `from`..`to` while they hand off
+     * underneath it, e.g. a progress rail shared by a run of panes. It
+     * arrives with pane `from` and leaves with pane `to` (spanKeyframes), and
+     * is laid out like a pane, over them. The layer itself lets pointer
+     * events through to the panes; whatever in `content` should be clickable
+     * needs `pointer-events: auto`. Not rendered in the reduced-motion branch,
+     * where the panes stack and nothing is shared.
+     */
+    overlay?: { from: number; to: number; content: ReactNode }
 }
 
 /**
@@ -149,16 +167,25 @@ function Pane({
     input,
     output,
     ease,
+    passThrough = false,
     children,
 }: {
     progress: MotionValue<number>
     input: number[]
     output: string[]
     ease?: (t: number) => number
+    /** Let pointer events through to whatever is underneath (the overlay). */
+    passThrough?: boolean
     children: ReactNode
 }) {
     const x = useTransform(progress, input, output, ease ? { ease } : undefined)
-    return <motion.div style={{ ...paneStyle, x }}>{children}</motion.div>
+    return (
+        <motion.div
+            style={{ ...paneStyle, x, pointerEvents: passThrough ? "none" : undefined }}
+        >
+            {children}
+        </motion.div>
+    )
 }
 
 export default function ScrollHandoffSection({
@@ -171,6 +198,8 @@ export default function ScrollHandoffSection({
     ease = EASE,
     paneAnchors,
     onSettledPaneChange,
+    onCurrentPaneChange,
+    overlay,
 }: ScrollHandoffSectionProps) {
     const containerRef = useRef<HTMLDivElement>(null)
     const prefersReducedMotion = useReducedMotion()
@@ -189,26 +218,40 @@ export default function ScrollHandoffSection({
         settled: paneSettledAt,
     }
 
-    // Report the settled pane only when it changes, not on every scroll frame.
-    // `undefined` = nothing reported yet, so the first value always goes out.
+    // Report the settled and current panes only when they change, not on
+    // every scroll frame. `undefined` = nothing reported yet, so the first
+    // value always goes out.
     const reported = useRef<number | null | undefined>(undefined)
+    const reportedCurrent = useRef<number | undefined>(undefined)
     const paneCount = panes.length
     const report = useCallback(
         (progress: number) => {
-            if (prefersReducedMotion || !onSettledPaneChange) return
-            const settled = settledPaneAt(progress, paneCount, {
+            if (prefersReducedMotion) return
+            const t = {
                 hold: scrollPerHold,
                 handoff: scrollPerHandoff,
                 midpoint: handoffMidpoint,
                 settled: paneSettledAt,
-            })
-            if (settled === reported.current) return
-            reported.current = settled
-            onSettledPaneChange(settled)
+            }
+            if (onSettledPaneChange) {
+                const settled = settledPaneAt(progress, paneCount, t)
+                if (settled !== reported.current) {
+                    reported.current = settled
+                    onSettledPaneChange(settled)
+                }
+            }
+            if (onCurrentPaneChange) {
+                const current = currentPaneAt(progress, paneCount, t)
+                if (current !== reportedCurrent.current) {
+                    reportedCurrent.current = current
+                    onCurrentPaneChange(current)
+                }
+            }
         },
         [
             prefersReducedMotion,
             onSettledPaneChange,
+            onCurrentPaneChange,
             paneCount,
             scrollPerHold,
             scrollPerHandoff,
@@ -221,6 +264,7 @@ export default function ScrollHandoffSection({
     // (and again whenever the pane count or pacing changes `report`).
     useEffect(() => {
         reported.current = undefined
+        reportedCurrent.current = undefined
         report(scrollYProgress.get())
     }, [report, scrollYProgress])
 
@@ -338,6 +382,22 @@ export default function ScrollHandoffSection({
                             </Pane>
                         )
                     })}
+                    {/* After the panes, so it paints over them. */}
+                    {overlay && (
+                        <Pane
+                            progress={scrollYProgress}
+                            {...spanKeyframes(
+                                overlay.from,
+                                overlay.to,
+                                panes.length,
+                                timing
+                            )}
+                            ease={easeFn}
+                            passThrough
+                        >
+                            {overlay.content}
+                        </Pane>
+                    )}
                 </div>
             </div>
         </div>
