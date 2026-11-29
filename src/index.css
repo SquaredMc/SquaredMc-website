@@ -51,6 +51,39 @@ a {
     background: rgba(255, 255, 255, 0.18);
 }
 
+/* Sticky header nav in SquaredMcIntroHero. At 28px gaps and 0.15em tracking,
+   NearEmpty, Netti, Climber and Contact need about 315px; a 375px phone leaves
+   259px beside the logo, and Contact was cut off. Under 480px the gap and
+   tracking tighten (measured at 375px: the four fit). Sideways scroll is the
+   fallback for when a fifth link outgrows even that; the scrollbar is hidden
+   because a bar under 11px labels reads as a rule. */
+.header-nav {
+    display: flex;
+    gap: 28px;
+    margin-left: auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.header-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.header-nav a {
+    letter-spacing: 0.15em;
+}
+
+@media (max-width: 480px) {
+    .header-nav {
+        gap: 14px;
+    }
+
+    .header-nav a {
+        letter-spacing: 0.06em;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

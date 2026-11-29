@@ -336,9 +336,12 @@ the domain's DNS to Vercel. `base: './'` needs no change.
   put `<WorkPane />` back into the `panes` array in `App.tsx` to restore it,
   then swap the four placeholder cards for real case studies via the
   `workItems` prop or by editing `PLACEHOLDER_WORK`.
-- **Work and About nav links are parked.** The header is down to a single
-  Contact link, which resolves to the contact pane via `paneAnchors`. Add the
-  other two back to `navItems` in `App.tsx` once there's content behind them.
+- **Work and About nav links are parked.** The header links the apps
+  (NearEmpty, Netti, Climber) and Contact, which resolves to the contact pane
+  via `paneAnchors`. Add Work and About back to `navItems` in `App.tsx` once
+  there's content behind them. Under 480px wide the nav's gap and tracking
+  tighten so the four fit a 375px phone (`.header-nav` in `index.css`); past
+  that it scrolls sideways.
 - **All three spec/source discrepancies are now resolved in favour of the
   spec.** The border is pushable blocks rather than a static shape (see below),
   the background squares share one opacity range (`SQUARE_OPACITY_MIN/MAX`,

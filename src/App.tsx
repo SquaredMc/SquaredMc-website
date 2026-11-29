@@ -15,13 +15,15 @@ export default function App() {
             <SquaredMcIntroHero
                 // Work and About are parked until there's real content behind
                 // them. Contact scrolls to the contact pane — see paneAnchors.
-                // NearEmpty is relative ("nearempty/", not "/nearempty/") for the
-                // same reason vite.config.ts uses base './': it has to resolve
-                // on squaredmc.com and on the github.io project-path fallback.
-                // Netti lives on its own domain, so its link is absolute.
+                // The on-site app links are relative ("nearempty/", not
+                // "/nearempty/") for the same reason vite.config.ts uses base
+                // './': they have to resolve on squaredmc.com and on the
+                // github.io project-path fallback. Netti lives on its own
+                // domain, so its link is absolute.
                 navItems={[
                     { label: "NearEmpty", href: "nearempty/" },
                     { label: "Netti", href: "https://netti-app.com/" },
+                    { label: "Climber", href: "climber/" },
                     { label: "Contact", href: "#contact" },
                 ]}
                 squaresCompressTo={SQUARES_SLICE}
