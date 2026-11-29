@@ -7,14 +7,15 @@
  * layout is in WorkPane.css, because the phone layout needs media queries.
  *
  * DESKTOP: copy on the left, a phone on the right. The phone column is
- * positioned against the whole pane rather than the copy, so the phone can sit
- * at the bottom — running behind the fixed footer — while its top rises about
- * 54px above the panel into the squares strip. (The stage panel clips sideways
- * only, which is what lets it out of the top.)
+ * positioned against the whole pane rather than the copy, and the phone
+ * shrinks to fit between the squares strip and the footer, so neither the
+ * squares nor the footer ever cover any of it. The progress rail is pinned
+ * 24px above the footer, level with the phone's bottom edge, so it's in the
+ * same place on every pane; the text is centred in the room above it.
  *
- * PHONES (under 700px): one column. The progress rail moves to the top as
- * numbers, the description and the "iPhone · Free" eyebrow drop out, and the
- * phone sits centred under the copy, cropped by the footer.
+ * PHONES (under 700px): the progress rail moves to the top as numbers, the
+ * description drops out, and the phone sits beside the tagline and action
+ * row, sized to fit above the footer.
  *
  * THE SCREENS play like a short clip: a 500ms cross-fade every 2.6s, only
  * while the pane is settled (`active`). Hovering pauses, clicking advances,
@@ -198,7 +199,6 @@ export function WorkPane({
                     <a className="pane-link" href={app.siteUrl}>
                         Visit {app.name}
                     </a>
-                    <span className="pane-eyebrow work-platform">iPhone · Free</span>
                 </div>
                 <ProgressRail active={index} />
             </div>

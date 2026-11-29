@@ -107,10 +107,10 @@ section header. That type lives once, as classes in `index.css`
 of it.
 
 The content panel clips **sideways only** (`overflow-x: clip`, `overflow-y:
-visible`). The parked panes at ±100% stay hidden, but a work pane's phone can
-rise out of the panel's top edge into the squares strip. `clip` rather than
-`hidden` is what allows that, because `hidden` on one axis forces the other to
-`auto`. It also means the panel is never a scroll container, so focusing a link
+visible`), so the parked panes at ±100% stay hidden. Nothing rises out of its
+top edge any more: the squares draw over anything in the squares strip (see
+the work panes' Layout), so the work panes' phones stay below it. `clip` rather
+than `hidden` means the panel is never a scroll container, so focusing a link
 in a parked pane can't scroll the panes sideways.
 
 `onSettledPaneChange` reports which pane is settled (fully arrived and not yet
@@ -259,46 +259,81 @@ icon (52px, radius 12) beside the name as the `h2`, the tagline, the
 description, the action row — then the four-segment progress rail. Each rail
 segment links to that pane's anchor; the lit one is `aria-current`.
 
-The phone (300px wide, 1px `rgba(255,255,255,0.24)` border, radius 46, 9px
-padding, screen radius 37) is positioned against the whole pane, not the copy.
-Its column runs from 54px above the panel down to the panel's bottom edge, and
-the phone is pushed to the bottom of it, finishing 28px into the footer band.
-So it always runs behind the footer, and it rises **up to** 54px into the
-squares strip:
+The rail is in the same place on every pane, so it doesn't jump up or down
+from one pane to the next: 24px above the footer, level with the phone's
+bottom edge. The copy column fills the pane's height, the rail is pinned to
+its bottom, and the text is centred in the room above it. That's done with
+auto margins rather than centring, because auto margins never go negative:
+text taller than the room starts at the top and runs towards the rail instead
+of rising into the squares strip. Under 740px tall the description drops out
+(What's next's too) so the text always fits above the rail. (It still slides
+sideways with its pane in a handoff; every pane carries its own copy.)
 
-| window height | phone top vs panel |
+Nothing goes above the panel's top edge. The hero's squares layer
+(`z-index: 2`) paints over the whole stage, because the stage's sticky frame is
+a stacking context at `z-index: auto`, so the panel's `z-index: 30` only counts
+inside it. Anything poking into the squares strip gets drawn under the squares.
+The phone used to rise 54px into it, and the squares crossed its top.
+
+The phone (up to 300px wide, 1px `rgba(255,255,255,0.24)` border, radius 46,
+9px padding, screen radius 37) is positioned against the whole pane, not the
+copy. Its column runs from 24px below the panel's top to 24px above the
+footer, and the phone sits at the bottom of it. The phone is never cropped:
+it is 300px wide when the height allows and shrinks to fit when it doesn't. It
+used to stay 300px and run behind the footer, which hid its bottom: 28px at
+900px tall, 99px at 760px.
+
+The column is a CSS size container (`container-type: size`), so `100cqh` is
+the height the phone may fill and its width is
+`min(--phone-w, (100cqh - 2 * padding - 2px) * 1206 / 2622 + 2 * padding + 2px)`.
+
+| window | phone width | rail top (all four panes) |
+| --- | --- | --- |
+| 1920x1080 | 300px | 956px |
+| 1440x900 | 253px | 776px |
+| 1440x740 | 201px | 616px |
+| 1280x720 | 195px | 596px |
+| 1024x600 | 156px | 476px |
+
+What's next shows an empty square with a 10px white border instead, 300px or
+the pane's height if that's less, centred in the visible pane.
+
+Between 700 and 959px the phone is up to 250px and the rail shows numbers only.
+
+Phones (under 700px): the rail moves to the top as numbers, so it's in the
+same place on every pane there too; the description (except What's next's)
+drops; the name is 32px with a 40px icon; the tagline is 17px. Under the copy
+a phone had only about 190px of height at 375x812 (the footer hid 250px of a
+440px phone), so the phone sits beside the copy instead. The rail, eyebrow and
+title keep the full width. The tagline and action row take the left column (at
+least 150px; the markers wrap there and the badge is 40px tall, Apple's
+minimum). The phone takes the right column, from the tagline to 16px above the
+footer, with the screen buttons in a row under it. `.work-copy` is
+`display: contents` so its children sit on the pane's grid. What's next stays
+one column, its square filling whatever height is left under the copy.
+
+| window | phone width |
 | --- | --- |
-| ≤ ~860px | 54px above (capped; the bottom is cropped) |
-| 900px | 27px above |
-| ≥ ~940px | at or below the panel top |
+| 430x932 | 183px |
+| 375x812 | 144px |
+| 360x740 | 121px |
+| 393x660 (Safari, toolbars showing) | 95px |
 
-The cap comes from a flex quirk: `margin-top: auto` with no free space is 0, so
-when the column is shorter than the phone, the phone's top stays put and its
-bottom is what gets cropped. What's next shows an empty 300px square with a
-10px white border instead, centred in the visible pane.
-
-Between 700 and 959px the phone is 250px and the rail shows numbers only.
-
-Phones (under 700px): one top-aligned column. The rail moves to the top as
-numbers; the description (except What's next's) and the "iPhone · Free"
-eyebrow drop; the name is 32px with a 40px icon; the tagline is 17px; the
-action row wraps. The phone is 210px, centred under the copy with the screen
-buttons to its left, and cropped by the footer: the pane reaches past its
-footer padding to the panel's bottom edge and clips there. Checked at 375x812:
-nothing overflows, including the five-link nav.
+Checked at each size in both tables: nothing overflows, nothing reaches into
+the squares strip, and every phone clears the footer.
 
 ### Action row
 
 Apple's badge, unmodified, 48px tall (`public/shared/`), linking to the store;
 then "Visit <App>" in the `.pane-link` style (relative for on-site pages,
-absolute for netti-app.com); then "iPhone · Free" as an eyebrow. Netti adds a
+absolute for netti-app.com). Netti adds a
 "Coming soon to Android" marker beside the badge. Climber isn't released, so
 it has a "Coming soon" tag beside its name (1px `#FFCE3A`) and a "Coming soon
 to the App Store" marker in the badge's place, carrying
 `data-go-live="app-store-badge"`. Markers are plain text, not links.
 
 The copy column is 640px rather than the paragraph's 600 so Netti's row
-(badge, marker, Visit, eyebrow: about 614px) fits on one line at full width.
+(badge, marker, Visit) has room on one line at full width.
 
 ### The screens
 

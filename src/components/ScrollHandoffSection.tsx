@@ -296,13 +296,14 @@ export default function ScrollHandoffSection({
                 {/* Content panel: starts `squaresSlice` down so the strip above
                     it stays clear for the hero's floating squares.
 
-                    Clipped sideways only. The parked panes sit at ±100% and
-                    must stay hidden, but a work pane's phone rises ~54px above
-                    the panel into the squares strip, so the top edge can't
-                    clip. `clip` rather than `hidden` is what allows that —
-                    hidden on one axis forces the other to auto — and it also
-                    means the panel is never a scroll container, so focusing a
-                    link in a parked pane can't scroll the panes sideways. */}
+                    Clipped sideways only: the parked panes sit at ±100% and
+                    must stay hidden. Nothing should rise above the top edge.
+                    This sticky frame is a stacking context at z-index auto,
+                    so the hero's squares (z-index 2) paint over everything in
+                    it, and anything in the squares strip gets drawn under
+                    them. `clip` rather than `hidden` means the panel is never
+                    a scroll container, so focusing a link in a parked pane
+                    can't scroll the panes sideways. */}
                 <div
                     style={{
                         position: "absolute",
