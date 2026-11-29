@@ -11,7 +11,7 @@
       // so a miss inside an app's folder is handed to that app's own 404 page.
       // (Cloudflare Pages serves the nearest 404.html itself, so there the
       // app pages are found directly.)
-      var apps = ["nearempty"]
+      var apps = ["nearempty", "climber"]
       var parts = location.pathname.split("/")
       var app = parts[1]
       // Refuelr was renamed NearEmpty: forward any old /refuelr/ path to the same page there.

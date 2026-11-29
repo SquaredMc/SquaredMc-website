@@ -1,0 +1,137 @@
+/**
+ * Climber site styles. The pages were converted from the Claude Design canvas
+ * "Climber website" and keep its inline styles, so each element still matches
+ * its board and can be compared line for line. What lives here is what an
+ * inline style can't do: resets, hover and focus, the container query that
+ * swaps the nav for the menu button, the FAQ chevron, the animations, and the
+ * privacy page's long-form text.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+.cl a { color: var(--link); }
+.cl a:hover { color: var(--text); }
+.cl :focus-visible { outline: 3px solid #4C8DFF; outline-offset: 3px; border-radius: 10px; }
+
+[hidden] { display: none !important; }
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 12px;
+  z-index: 10;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 3px solid var(--line);
+  color: var(--text);
+}
+.skip-link:focus { left: 16px; }
+
+/* The page root is the query container (container-type on #top), so the
+   sizes in cqi and this switch follow the page's width. */
+.cl-nav { display: flex; }
+.cl-menu-btn { display: none; }
+@container (max-width: 900px) {
+  .cl-nav { display: none; }
+  .cl-menu-btn { display: inline-flex; }
+}
+
+.cl summary { list-style: none; cursor: pointer; }
+.cl summary::-webkit-details-marker { display: none; }
+.cl details[open] .cl-chev { transform: rotate(45deg); }
+
+.cl-climb { animation: cl-climb 6s linear infinite; }
+.cl-squash { animation: cl-squash 1s ease-in-out infinite; transform-origin: 50% 100%; }
+.cl-rise { animation: cl-rise 6s ease-in-out infinite; }
+.cl-tap-r { animation: cl-tap-r 6s linear infinite; }
+.cl-tap-l { animation: cl-tap-l 6s linear infinite; }
+.cl-bob { animation: cl-bob 2.4s ease-in-out infinite; }
+.cl-fall { animation: cl-fall 2.8s ease-in infinite; }
+
+/* The hero climbs two zigzags of platforms (55 px across, 70 px up a hop) in
+   time with the L and R taps below, then fades and starts again. */
+@keyframes cl-climb {
+  0%, 4% { transform: translate(0, 0); opacity: 1; }
+  10% { transform: translate(55px, -96px); }
+  16%, 20% { transform: translate(110px, -70px); }
+  26% { transform: translate(55px, -166px); }
+  32%, 36% { transform: translate(0, -140px); }
+  42% { transform: translate(55px, -236px); }
+  48%, 52% { transform: translate(110px, -210px); }
+  58% { transform: translate(55px, -306px); }
+  64%, 90% { transform: translate(0, -280px); opacity: 1; }
+  94% { transform: translate(0, -280px); opacity: 0; }
+  95% { transform: translate(0, 0); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes cl-squash { 0%, 100% { transform: scale(1, 1); } 12% { transform: scale(1.12, .86); } 40% { transform: scale(.92, 1.1); } 70% { transform: scale(1.06, .94); } }
+@keyframes cl-rise { 0% { transform: translateY(0); } 90% { transform: translateY(-38px); } 100% { transform: translateY(0); } }
+@keyframes cl-tap-r { 0%, 3% { opacity: .6; transform: scale(1); } 5% { opacity: 1; transform: scale(1.14); } 12%, 35% { opacity: .6; transform: scale(1); } 37% { opacity: 1; transform: scale(1.14); } 44%, 100% { opacity: .6; transform: scale(1); } }
+@keyframes cl-tap-l { 0%, 19% { opacity: .6; transform: scale(1); } 21% { opacity: 1; transform: scale(1.14); } 28%, 51% { opacity: .6; transform: scale(1); } 53% { opacity: 1; transform: scale(1.14); } 60%, 100% { opacity: .6; transform: scale(1); } }
+@keyframes cl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes cl-fall { 0% { transform: translateY(-40px) rotate(-8deg); opacity: 0; } 12% { opacity: 1; } 80% { transform: translateY(150px) rotate(24deg); opacity: 1; } 100% { transform: translateY(190px) rotate(30deg); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-climb, .cl-squash, .cl-rise, .cl-tap-r, .cl-tap-l, .cl-bob, .cl-fall { animation: none; }
+}
+
+/* ── Privacy policy ─────────────────────────────────────────────────────────
+   The policy's wording is copied from the page it replaces, so it's marked up
+   as plain prose and styled here in the canvas's type, rather than carrying
+   inline styles on every paragraph. */
+.legal h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(44px, 6cqi, 72px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+.legal .meta { margin: 14px 0 0; font-size: 16px; color: var(--muted); }
+.legal h2 {
+  margin: 40px 0 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(26px, 2.8cqi, 32px);
+  line-height: 1.1;
+}
+.legal p, .legal li, .legal address { font-size: 17px; line-height: 1.6; }
+.legal p { margin: 0 0 12px; }
+.legal ul { margin: 0 0 12px; padding-left: 22px; }
+.legal li { margin-bottom: 8px; }
+.legal address { font-style: normal; }
+.legal .summary {
+  margin-top: 32px;
+  padding: 4px 22px 10px;
+  background: var(--soft);
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--line);
+}
+.legal .summary h2 { margin-top: 16px; }
+.legal .table-scroll {
+  overflow-x: auto;
+  margin: 12px 0 16px;
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--line);
+}
+.legal table { width: 100%; min-width: 520px; border-collapse: collapse; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: 12px 16px; font-size: 16px; }
+.legal thead th { font-size: 15px; border-bottom: 3px solid var(--line); }
+.legal tbody tr + tr td { border-top: 2px solid var(--soft); }
+.legal td a { overflow-wrap: anywhere; }

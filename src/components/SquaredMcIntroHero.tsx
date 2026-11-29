@@ -969,7 +969,10 @@ export default function SquaredMcIntroHero({
                         ))
                     )}
                 </a>
-                <nav style={{ display: "flex", gap: 28, marginLeft: "auto" }}>
+                {/* Gap and letter-spacing live in index.css (.header-nav),
+                    because a phone needs them tighter and an inline style
+                    can't take a media query. */}
+                <nav className="header-nav">
                     {navItems.map((item) => (
                         <a
                             key={item.label}
@@ -977,9 +980,10 @@ export default function SquaredMcIntroHero({
                             style={{
                                 color: "rgba(255,255,255,0.5)",
                                 fontSize: 11,
-                                letterSpacing: "0.15em",
                                 textTransform: "uppercase",
                                 textDecoration: "none",
+                                whiteSpace: "nowrap",
+                                flexShrink: 0,
                             }}
                         >
                             {item.label}
