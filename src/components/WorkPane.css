@@ -6,8 +6,10 @@
 
    The phone's size lives in four custom properties on .work-pane so the
    desktop, mid-width and phone layouts each restate the frame in one place.
-   56px below is FOOTER_HEIGHT (src/lib/layout.ts): the pane's bottom padding,
-   which the phone has to reach past to run behind the footer. */
+   --phone-w is the largest it gets: the phone shrinks below it to fit the
+   height it's given, so it never runs behind the footer (see "Fitting the
+   phone to the height" below). 56px below is FOOTER_HEIGHT
+   (src/lib/layout.ts), the pane's bottom padding. */
 
 .work-pane {
     --phone-w: 300px;
@@ -30,8 +32,8 @@
     width: 100%;
     /* Leaves the right-hand side to the phone column (phone + screen buttons
        + breathing room). 640 rather than the paragraph's 600 so Netti's action
-       row — badge, Android marker, Visit, eyebrow, about 614px — fits on one
-       line at full width; the description keeps its own 600 measure. */
+       row (badge, Android marker, Visit) has room on one line at full width;
+       the description keeps its own 600 measure. */
     max-width: min(640px, calc(100% - var(--phone-w) - 100px));
 }
 
@@ -55,6 +57,13 @@
     width: 52px;
     height: 52px;
     border-radius: 12px;
+}
+
+/* What's next's icon: an empty square in the icon's place, the big empty
+   square's frame at icon size, so its title row matches the apps'. */
+.next-icon {
+    border: 4px solid #fff;
+    border-radius: 0;
 }
 
 .work-soon-tag {
@@ -81,7 +90,7 @@
     margin-top: 16px;
 }
 
-/* ── Action row: badge (or marker), "Visit", platform eyebrow ─────────── */
+/* ── Action row: badge (or marker), "Visit" ───────────────────────────── */
 
 .work-actions {
     display: flex;
@@ -166,21 +175,26 @@
 }
 
 /* ── Phone column ─────────────────────────────────────────────────────────
-   Positioned against the whole pane: from 54px above the panel (into the
-   squares strip) down to the panel's bottom edge, behind the footer. The
-   device is pushed to the bottom with margin-top: auto, finishing 28px into
-   the footer band. When the column is shorter than the phone, an auto margin
-   with no free space is 0, so the phone's TOP stays put and its bottom is
-   what gets cropped — never the other way round. */
+   Positioned against the whole pane: from the panel's top edge down to its
+   bottom edge. The padding leaves 24px under the squares strip and 24px above
+   the footer (56px + 24px), so the column's content box is exactly the room
+   the phone may use. The device is pushed to the bottom of it with
+   margin-top: auto, and the phone shrinks to fit it (below), so it is never
+   cropped.
+
+   Nothing goes above the panel. The hero's squares layer (z-index 2) paints
+   over the whole stage: the stage's sticky frame is a stacking context at
+   z-index auto, so the panel's z-index 30 only counts inside it. The phone
+   used to rise 54px into the strip, and the squares drew over its top. */
 
 .work-stage {
     position: absolute;
-    top: -54px;
+    top: 0;
     bottom: -56px;
     right: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: 28px;
+    padding: 24px 0 calc(56px + 24px);
     overflow: hidden;
 }
 
@@ -286,9 +300,8 @@
    screen to show, so nothing to crop. */
 
 .work-pane--next .work-stage {
-    top: 0;
     bottom: 0;
-    padding-bottom: 0;
+    padding: 0;
     justify-content: center;
 }
 
@@ -321,10 +334,115 @@
     }
 }
 
+/* ── One template, every pane ─────────────────────────────────────────────
+   All four panes are the same template: eyebrow, icon and name, tagline,
+   description, action row, then the rail. Every row lands at the same height
+   on every pane, so nothing moves from one pane to the next.
+
+   - The text is anchored at the top, not centred, so it starts at the same
+     place on every pane, and a longer row can only push down what's under it.
+   - The rows whose content varies get a fixed height: the title row is the
+     icon's 52px, the tagline one line, the description two lines (three
+     between 700 and 959px), the action row the badge's 48px. The copy is
+     written to fit; NearEmpty's description was cut to two lines for it.
+   - The rail is pinned 24px above the footer, level with the phone's bottom
+     edge.
+
+   Where the text starts: as if a --copy-h block (the template's height at
+   1440 wide) were centred in the room above the rail, but never less than
+   24px under the squares strip. .work-pane is a size container so 100cqh is
+   its height: the pane, down to the footer. The bottom padding is the rail's
+   24px offset, its 44px height and a 32px gap above it. */
+
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+    .work-pane {
+        --copy-h: 300px;
+
+        container-type: size;
+    }
+
+    .work-copy {
+        position: relative;
+        align-self: stretch;
+        padding: max(24px, calc((100cqh - 100px - var(--copy-h)) / 2)) 0
+            calc(24px + 44px + 32px);
+    }
+
+    .work-title {
+        min-height: 52px;
+    }
+
+    .work-tagline {
+        min-height: 1.3em;
+    }
+
+    .work-desc {
+        min-height: calc(2 * 1.6em);
+    }
+
+    .work-actions {
+        min-height: 48px;
+    }
+
+    .progress-rail {
+        position: absolute;
+        right: 0;
+        bottom: 24px;
+        left: 0;
+        margin: 0;
+    }
+}
+
+@media (min-width: 700px) and (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+    .work-desc {
+        min-height: calc(3 * 1.6em);
+    }
+}
+
+/* ── One rail, shared ─────────────────────────────────────────────────────
+   With motion, the rail doesn't travel with the panes: WorkRail
+   (.work-pane--rail) is a single rail in a layer over them that stays still
+   while they hand off, and only its lit segment changes. Each pane's own rail
+   is hidden; the panes keep them for reduced motion, where they stack. The
+   layer lets clicks through to the panes, so the rail takes them back. */
+
+@media (prefers-reduced-motion: no-preference) {
+    .work-pane:not(.work-pane--rail) .progress-rail {
+        display: none;
+    }
+
+    .work-pane--rail .progress-rail {
+        pointer-events: auto;
+    }
+}
+
+/* The copy column here is the window less 378px, and Climber's tagline needs
+   374px on one line at 18px, so under 760px every tagline gets two. */
+@media (min-width: 700px) and (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+    .work-tagline {
+        min-height: calc(2 * 1.3em);
+    }
+}
+
+/* Short windows: the room above the rail is 70% of the window less 180px
+   (footer, padding, rail). Under 740px tall that's less than the template
+   with a description in it, so the description drops out of every pane, as
+   on phones. */
+
+@media (min-width: 700px) and (max-height: 739px) and (prefers-reduced-motion: no-preference) {
+    .work-pane {
+        --copy-h: 220px;
+    }
+
+    .work-desc {
+        display: none;
+    }
+}
+
 /* ── Phones ───────────────────────────────────────────────────────────────
-   One column, top-aligned. The pane reaches down past its footer padding to
-   the panel's bottom edge and clips there, so the phone runs behind the
-   footer and is cropped by it. */
+   One column, top-aligned: the type and spacing for every phone layout. With
+   motion, "Phones, with motion" below then puts the phone beside the copy so
+   it fits above the footer; stacked (reduced motion) it stays under it. */
 
 @media (max-width: 699px) {
     .work-pane {
@@ -336,7 +454,6 @@
         flex-direction: column;
         align-items: stretch;
         justify-content: flex-start;
-        margin-bottom: -56px;
         padding-top: 14px;
         overflow: hidden;
     }
@@ -356,15 +473,8 @@
     }
 
     .progress-rail-label,
-    .work-desc,
-    .work-platform {
+    .work-desc {
         display: none;
-    }
-
-    /* What's next keeps its description: without it the pane is a heading
-       and an email address. */
-    .work-pane--next .work-desc {
-        display: block;
     }
 
     .work-title {
@@ -376,6 +486,11 @@
         width: 40px;
         height: 40px;
         border-radius: 9px;
+    }
+
+    .next-icon {
+        border-width: 3px;
+        border-radius: 0;
     }
 
     .work-title .pane-heading {
@@ -429,6 +544,174 @@
     }
 }
 
+/* ── Fitting the phone to the height ──────────────────────────────────────
+   The phone column is a size container, so 100cqh is the height the phone
+   may fill. The phone is --phone-w wide at most, narrower when the height
+   won't take that: its height is 2px of border, twice the padding and a
+   1206:2622 screen, so the widest phone that fits in H is
+   (H - 2 * pad - 2px) * 1206 / 2622 + 2 * pad + 2px.
+
+   Motion only. Stacked (reduced motion) the column has no set height and a
+   size container would collapse to nothing, and nothing crops there anyway. */
+
+@media (prefers-reduced-motion: no-preference) {
+    .work-stage {
+        container-type: size;
+        /* A size container takes no width from its content: the phone plus
+           the 48px screen-button column (44px + 4px margin). */
+        width: calc(var(--phone-w) + 48px);
+    }
+
+    .phone {
+        width: min(
+            var(--phone-w),
+            calc(
+                (100cqh - 2 * var(--phone-pad) - 2px) * 1206 / 2622 +
+                    2 * var(--phone-pad) + 2px
+            )
+        );
+    }
+
+    .next-square {
+        width: min(var(--phone-w), 100cqh);
+    }
+}
+
+/* ── Phones, with motion ──────────────────────────────────────────────────
+   Under the copy, a phone gets about 190px of height at 375x812 and less with
+   Safari's toolbars showing, so it sits beside the copy instead. The rail,
+   eyebrow and title keep the full width; the tagline and action row take the
+   left column, and the phone the right, from the tagline down to 16px above
+   the footer, with the screen buttons in a row under it. The column is
+   --phone-w at most and always leaves the copy 150px. .work-copy steps out of
+   the way (display: contents) so its children sit on the pane's grid. */
+
+@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+    .work-pane {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) min(var(--phone-w), calc(100% - 166px));
+        grid-template-rows: repeat(6, auto) minmax(0, 1fr);
+        grid-template-areas:
+            "rail rail"
+            "eyebrow eyebrow"
+            "title title"
+            "tagline stage"
+            "desc stage"
+            "actions stage"
+            ". stage";
+        column-gap: 16px;
+        align-items: start;
+        padding-bottom: 16px;
+    }
+
+    /* The panes' own rails are hidden (One rail, shared), so their first row
+       is empty: the top padding keeps the shared rail's place instead, 14px
+       above it, its 44px and the 14px under it. */
+    .work-pane:not(.work-pane--rail) {
+        padding-top: calc(14px + 44px + 14px);
+    }
+
+    /* What's next keeps one column: the email address wouldn't fit the narrow
+       one. Its rows still land where the apps' do, since the rail, eyebrow
+       and title span both columns anyway. The empty square takes whatever
+       height is left under the copy, down to nothing; it's decoration
+       (aria-hidden). */
+    .work-pane--next {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "rail" "eyebrow" "title" "tagline" "desc" "actions" "stage";
+    }
+
+    .work-pane--next .work-device {
+        margin: 0 auto;
+    }
+
+    .work-copy {
+        display: contents;
+    }
+
+    .progress-rail {
+        grid-area: rail;
+    }
+
+    .work-copy > .pane-eyebrow {
+        grid-area: eyebrow;
+    }
+
+    .work-title {
+        grid-area: title;
+    }
+
+    .work-tagline {
+        grid-area: tagline;
+    }
+
+    .work-desc {
+        grid-area: desc;
+    }
+
+    .work-actions {
+        grid-area: actions;
+    }
+
+    /* The template's rows, as on desktop: in the 150px-plus column the
+       longest tagline (Climber's) takes three lines, so every tagline gets
+       three and the action rows all start at the same height. */
+    .work-tagline {
+        min-height: calc(3 * 1.3em);
+    }
+
+    /* In a narrow column the markers wrap rather than run out of it. */
+    .work-marker {
+        height: auto;
+        min-height: 44px;
+        padding: 8px 12px;
+        white-space: normal;
+    }
+
+    /* 40px, Apple's minimum, so the badge fits a 150px column. */
+    .work-badge img {
+        height: 40px;
+    }
+
+    .work-stage,
+    .work-pane--next .work-stage {
+        grid-area: stage;
+        align-self: stretch;
+        width: auto;
+        margin-top: 12px;
+        overflow: hidden;
+    }
+
+    .work-device {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: fit-content;
+        margin-left: auto;
+    }
+
+    .screen-dots {
+        order: 1;
+        flex-direction: row;
+        margin: 4px 0 0;
+    }
+
+    /* The screen buttons' 48px row comes out of the height first. */
+    .phone {
+        width: min(
+            100cqw,
+            calc(
+                (100cqh - 48px - 2 * var(--phone-pad) - 2px) * 1206 / 2622 +
+                    2 * var(--phone-pad) + 2px
+            )
+        );
+    }
+
+    .next-square {
+        width: min(150px, 100cqw, 100cqh);
+    }
+}
+
 /* ── Reduced motion ───────────────────────────────────────────────────────
    ScrollHandoffSection stacks the panes as plain sections here (framer's
    useReducedMotion reads this same query), so there is no pinned panel to
@@ -461,7 +744,6 @@
 @media (prefers-reduced-motion: reduce) and (max-width: 699px) {
     .work-pane {
         gap: 0;
-        margin-bottom: 0;
         padding-top: 0;
         overflow: visible;
     }
@@ -471,10 +753,9 @@
         margin-top: 28px;
     }
 
-    /* Stacked, there's no panel height to save, so the description and the
-       platform eyebrow come back. */
-    .work-desc,
-    .work-platform {
+    /* Stacked, there's no panel height to save, so the description comes
+       back. */
+    .work-desc {
         display: block;
     }
 }

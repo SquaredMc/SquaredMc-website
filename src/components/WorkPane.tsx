@@ -7,14 +7,22 @@
  * layout is in WorkPane.css, because the phone layout needs media queries.
  *
  * DESKTOP: copy on the left, a phone on the right. The phone column is
- * positioned against the whole pane rather than the copy, so the phone can sit
- * at the bottom — running behind the fixed footer — while its top rises about
- * 54px above the panel into the squares strip. (The stage panel clips sideways
- * only, which is what lets it out of the top.)
+ * positioned against the whole pane rather than the copy, and the phone
+ * shrinks to fit between the squares strip and the footer, so neither the
+ * squares nor the footer ever cover any of it. The progress rail is pinned
+ * 24px above the footer, level with the phone's bottom edge, so it's in the
+ * same place on every pane. All four panes share one template (eyebrow,
+ * icon and name, tagline, description, action row) with fixed row heights,
+ * anchored at the top, so every row lands at the same height on every pane;
+ * see "One template, every pane" in WorkPane.css.
  *
- * PHONES (under 700px): one column. The progress rail moves to the top as
- * numbers, the description and the "iPhone · Free" eyebrow drop out, and the
- * phone sits centred under the copy, cropped by the footer.
+ * THE RAIL doesn't travel with the panes: with motion there's one, WorkRail,
+ * over them, which stays still while they hand off and only changes its lit
+ * segment. Each pane's own rail is for reduced motion only.
+ *
+ * PHONES (under 700px): the progress rail moves to the top as numbers, the
+ * description drops out, and the phone sits beside the tagline and action
+ * row, sized to fit above the footer.
  *
  * THE SCREENS play like a short clip: a 500ms cross-fade every 2.6s, only
  * while the pane is settled (`active`). Hovering pauses, clicking advances,
@@ -198,12 +206,37 @@ export function WorkPane({
                     <a className="pane-link" href={app.siteUrl}>
                         Visit {app.name}
                     </a>
-                    <span className="pane-eyebrow work-platform">iPhone · Free</span>
                 </div>
                 <ProgressRail active={index} />
             </div>
             <div className="work-stage">
                 <PhonePlayer app={app} active={active} />
+            </div>
+        </div>
+    )
+}
+
+/**
+ * The progress rail the work panes share while the page moves: one rail that
+ * stays still while the panes hand off underneath it, with only the lit
+ * segment changing. App passes it to ScrollHandoffSection as the `overlay`
+ * from the first app to What's next.
+ *
+ * It's an otherwise empty work pane, so the same CSS that lays the panes out
+ * puts the rail exactly where each pane's own rail would sit. The panes keep
+ * their own rails for reduced motion, where they stack and nothing moves, and
+ * hide them otherwise.
+ */
+export function WorkRail({
+    active,
+}: {
+    /** Lit segment, 0-based. */
+    active: number
+}) {
+    return (
+        <div className="work-pane work-pane--rail">
+            <div className="work-copy">
+                <ProgressRail active={active} />
             </div>
         </div>
     )
@@ -222,6 +255,7 @@ export function NextPane({
             <div className="work-copy">
                 <Eyebrow index={index} />
                 <div className="work-title">
+                    <span className="work-icon next-icon" aria-hidden="true" />
                     <h2 className="pane-heading">What's next</h2>
                 </div>
                 <p className="work-tagline">This square is still empty.</p>

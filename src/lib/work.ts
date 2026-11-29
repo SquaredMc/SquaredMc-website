@@ -54,7 +54,7 @@ export const WORK_APPS: WorkApp[] = [
         name: "NearEmpty",
         tagline: "Find the cheapest fuel near you.",
         description:
-            "Maps the latest UK forecourt prices around you, highlights the cheapest petrol or diesel, and shows what you could save on a full tank.",
+            "The latest UK forecourt prices around you, the cheapest petrol or diesel, and what you'd save on a full tank.",
         icon: "work/nearempty/icon.webp",
         screens: [
             {

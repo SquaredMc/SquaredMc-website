@@ -47,6 +47,22 @@ export interface HandoffTiming {
 export function paneKeyframes(
     i: number,
     n: number,
+    timing: HandoffTiming
+): { input: number[]; output: string[] } {
+    return spanKeyframes(i, i, n, timing)
+}
+
+/**
+ * Keyframes for a layer that stays put across a run of panes: it arrives
+ * exactly as pane `first` does, holds still while panes first..last hand off
+ * underneath it, and leaves exactly as pane `last` does. With first === last
+ * it is that one pane's keyframes. The work panes' shared progress rail uses
+ * this, so it slides in with the first app and out with What's next.
+ */
+export function spanKeyframes(
+    first: number,
+    last: number,
+    n: number,
     { hold, handoff, midpoint, settled }: HandoffTiming
 ): { input: number[]; output: string[] } {
     const total = stageRunway(n, hold, handoff)
@@ -64,9 +80,9 @@ export function paneKeyframes(
         output.push(v)
     }
 
-    if (i > 0) {
+    if (first > 0) {
         // Arrives during the handoff that follows the previous pane's hold.
-        const start = (i - 1) * unit + hold
+        const start = (first - 1) * unit + hold
         input.push(0)
         output.push("100%")
         push(at(start + handoff * midpoint), "100%")
@@ -76,9 +92,9 @@ export function paneKeyframes(
         output.push("0%")
     }
 
-    if (i < n - 1) {
+    if (last < n - 1) {
         // Rests through its own hold, then leaves during the next handoff.
-        const start = i * unit + hold
+        const start = last * unit + hold
         push(at(start), "0%")
         push(at(start + handoff * midpoint), "-100%")
         push(1, "-100%")
@@ -96,6 +112,25 @@ export function paneKeyframes(
  */
 export function paneRestStart(i: number, hold: number, handoff: number): number {
     return i * (hold + handoff)
+}
+
+/**
+ * Which pane is on screen at `progress`: the settled one, then the one leaving
+ * until the midpoint of its handoff (when it's gone), then the one arriving.
+ * Unlike settledPaneAt it is never null, so it can drive something that has to
+ * show a pane at every moment, like the shared rail's lit segment.
+ */
+export function currentPaneAt(
+    progress: number,
+    n: number,
+    { hold, handoff, midpoint }: HandoffTiming
+): number {
+    const vh = progress * stageRunway(n, hold, handoff)
+    const unit = hold + handoff
+    for (let i = 0; i < n - 1; i++) {
+        if (vh < i * unit + hold + handoff * midpoint) return i
+    }
+    return n - 1
 }
 
 /**
