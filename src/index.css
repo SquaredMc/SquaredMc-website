@@ -31,32 +31,74 @@ a {
     color: inherit;
 }
 
-/* Horizontal work rail in ScrollHandoffSection. Keeps the rail scrollable by
-   touch/trackpad but tones the scrollbar down to match the black-on-black
-   treatment — the default overlay bar reads as a bright white slab. */
-.work-rail {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+/* Pane type, shared by ScrollHandoffSection's TextPane and ContactPane and by
+   WorkPane.tsx, so every section header on the page is the same style from one
+   definition. Classes rather than inline styles because the work panes layer
+   phone-width media queries on top. */
+
+.pane-eyebrow {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
 }
 
-.work-rail::-webkit-scrollbar {
-    height: 6px;
+.pane-heading {
+    margin: 24px 0 0;
+    font-size: clamp(26px, 4.4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    /* balance, not pretty: it splits a heading into roughly equal lines
+       instead of leaving a single word stranded. Measured on the body
+       paragraph earlier, balance genuinely equalises (533/559/27 became
+       415/364/339) whereas pretty only nudged the break. Browsers cap balance
+       at ~6 lines, which headings never reach. */
+    text-wrap: balance;
 }
 
-.work-rail::-webkit-scrollbar-track {
-    background: transparent;
+/* A heading-only pane has no eyebrow above it to space against. */
+.pane-heading:first-child {
+    margin-top: 0;
 }
 
-.work-rail::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
+.pane-paragraph {
+    margin: 24px 0 0;
+    max-width: 600px;
+    font-size: clamp(15px, 2vw, 18px);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.62);
+    text-wrap: pretty;
 }
 
-/* Sticky header nav in SquaredMcIntroHero. At 28px gaps and 0.15em tracking,
-   NearEmpty, Netti, Climber and Contact need about 315px; a 375px phone leaves
-   259px beside the logo, and Contact was cut off. Under 480px the gap and
-   tracking tighten (measured at 375px: the four fit). Sideways scroll is the
-   fallback for when a fifth link outgrows even that; the scrollbar is hidden
-   because a bar under 11px labels reads as a rule. */
+.pane-link {
+    display: inline-block;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-size: clamp(18px, 2.6vw, 26px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+/* Sticky header in SquaredMcIntroHero. Padding and the mark-to-nav gap are
+   here rather than inline so phones can tighten them. */
+.site-header {
+    gap: 16px;
+    padding: 0 28px;
+}
+
+/* Header nav. At 28px gaps and 0.15em tracking the five links (Work,
+   NearEmpty, Netti, Climber, Contact) need about 370px; a 375px phone leaves
+   259px beside the mark, and Contact was cut off. Under 480px everything
+   tightens: tracking, gaps, and the header's right padding (the left stays at
+   28px so the mark lines up with the page's left edge). Measured at 375px:
+   the links need 266px of the 275px left — 9px spare at 11px type. Under
+   375px the type drops to 10px (at 360px: about 15px spare). Sideways scroll
+   is the fallback for anything narrower; the scrollbar is hidden because a
+   bar under 11px labels reads as a rule. */
 .header-nav {
     display: flex;
     gap: 28px;
@@ -71,16 +113,33 @@ a {
 }
 
 .header-nav a {
+    flex-shrink: 0;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
     letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
 }
 
 @media (max-width: 480px) {
+    .site-header {
+        gap: 12px;
+        padding-right: 16px;
+    }
+
     .header-nav {
-        gap: 14px;
+        gap: 10px;
     }
 
     .header-nav a {
-        letter-spacing: 0.06em;
+        letter-spacing: 0.03em;
+    }
+}
+
+@media (max-width: 374px) {
+    .header-nav a {
+        font-size: 10px;
     }
 }
 

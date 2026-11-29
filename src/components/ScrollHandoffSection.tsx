@@ -35,16 +35,27 @@
  *   incoming (parked off-screen right) ──── 100% ────────► 0% ────►
  *
  * PACING KNOBS — all props, so pacing is tunable without touching the
- * animation logic: scrollPerHandoff, handoffMidpoint, paneSettledAt, ease.
+ * animation logic: scrollPerHandoff, scrollPerHold, handoffMidpoint,
+ * paneSettledAt, ease.
+ *
+ * SETTLED PANE — `onSettledPaneChange` reports which pane is sitting still
+ * (or null mid-handoff). App.tsx uses it to tint the hero's squares and to let
+ * only the on-screen work pane play its screens.
  */
 
-import { useRef, type CSSProperties, type ReactNode } from "react"
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    type CSSProperties,
+    type ReactNode,
+} from "react"
 import {
     paneKeyframes,
+    paneRestStart,
+    settledPaneAt,
     stageRunway,
-    PLACEHOLDER_WORK,
     type BezierEase,
-    type WorkItem,
 } from "../lib/handoff"
 import { FOOTER_HEIGHT } from "../lib/layout"
 import {
@@ -52,6 +63,7 @@ import {
     useScroll,
     useTransform,
     useReducedMotion,
+    useMotionValueEvent,
     cubicBezier,
     type MotionValue,
 } from "framer-motion"
@@ -59,8 +71,14 @@ import {
 // ── Defaults (tune these, not the transforms below) ──────────────────────────
 /** Fraction of viewport height left clear at the top for the hero squares. */
 const SQUARES_SLICE = 0.3
-/** Scroll runway per handoff, in vh. More = slower, longer handoffs. */
-const SCROLL_PER_HANDOFF = 180
+/**
+ * Scroll runway per handoff, in vh. More = slower, longer handoffs.
+ *
+ * Was 180 with four panes (920dvh). Seven panes at 180 came to 1670dvh, so it
+ * dropped to 100: each pane now costs 170vh instead of 250, and the page is
+ * 1190dvh. The holds are unchanged, so every pane still gets a real stop.
+ */
+const SCROLL_PER_HANDOFF = 100
 /**
  * vh of scroll each pane sits still before the next handoff starts.
  *
@@ -92,7 +110,7 @@ export interface ScrollHandoffSectionProps {
     panes: ReactNode[]
     /** Fraction of viewport height kept clear at the top. Default 0.3. */
     squaresSlice?: number
-    /** Scroll runway per handoff, in vh. Default 180. */
+    /** Scroll runway per handoff, in vh. Default 100. */
     scrollPerHandoff?: number
     /** vh of scroll each pane sits still. Default 70. */
     scrollPerHold?: number
@@ -112,6 +130,13 @@ export interface ScrollHandoffSectionProps {
      * lands with that pane settled.
      */
     paneAnchors?: (string | undefined)[]
+    /**
+     * Called with the index of the pane that is settled — fully arrived and
+     * not yet leaving — whenever that changes, and with null while a handoff
+     * has panes in motion. Never called in the reduced-motion branch, where
+     * nothing is pinned and no pane is "the" pane.
+     */
+    onSettledPaneChange?: (index: number | null) => void
 }
 
 /**
@@ -145,6 +170,7 @@ export default function ScrollHandoffSection({
     paneSettledAt = PANE_SETTLED_AT,
     ease = EASE,
     paneAnchors,
+    onSettledPaneChange,
 }: ScrollHandoffSectionProps) {
     const containerRef = useRef<HTMLDivElement>(null)
     const prefersReducedMotion = useReducedMotion()
@@ -155,6 +181,48 @@ export default function ScrollHandoffSection({
     })
 
     const easeFn = ease ? cubicBezier(...ease) : undefined
+
+    const timing = {
+        hold: scrollPerHold,
+        handoff: scrollPerHandoff,
+        midpoint: handoffMidpoint,
+        settled: paneSettledAt,
+    }
+
+    // Report the settled pane only when it changes, not on every scroll frame.
+    // `undefined` = nothing reported yet, so the first value always goes out.
+    const reported = useRef<number | null | undefined>(undefined)
+    const paneCount = panes.length
+    const report = useCallback(
+        (progress: number) => {
+            if (prefersReducedMotion || !onSettledPaneChange) return
+            const settled = settledPaneAt(progress, paneCount, {
+                hold: scrollPerHold,
+                handoff: scrollPerHandoff,
+                midpoint: handoffMidpoint,
+                settled: paneSettledAt,
+            })
+            if (settled === reported.current) return
+            reported.current = settled
+            onSettledPaneChange(settled)
+        },
+        [
+            prefersReducedMotion,
+            onSettledPaneChange,
+            paneCount,
+            scrollPerHold,
+            scrollPerHandoff,
+            handoffMidpoint,
+            paneSettledAt,
+        ]
+    )
+    useMotionValueEvent(scrollYProgress, "change", report)
+    // The change event only fires on scroll, so take a first reading on mount
+    // (and again whenever the pane count or pacing changes `report`).
+    useEffect(() => {
+        reported.current = undefined
+        report(scrollYProgress.get())
+    }, [report, scrollYProgress])
 
     // Reduced motion: no pinning, no scrubbing, no squares slice to preserve —
     // the panes just stack and read as ordinary sections.
@@ -198,12 +266,6 @@ export default function ScrollHandoffSection({
     // all have to use the SAME unit — mixing them would leave the real runway
     // different from the one the anchor offsets were computed against, and the
     // nav anchors would stop landing on a settled pane.
-    const timing = {
-        hold: scrollPerHold,
-        handoff: scrollPerHandoff,
-        midpoint: handoffMidpoint,
-        settled: paneSettledAt,
-    }
     const height = `${100 + stageRunway(panes.length, scrollPerHold, scrollPerHandoff)}dvh`
 
     return (
@@ -212,7 +274,8 @@ export default function ScrollHandoffSection({
         <div ref={containerRef} style={{ position: "relative", height }}>
             {/* Scroll anchors. Pane i rests over
                 [i * (hold + handoff), + hold], so an anchor at the start of
-                that window scrolls to the pane fully settled. */}
+                that window scrolls to the pane fully settled — see
+                paneRestStart. */}
             {paneAnchors?.map((id, i) =>
                 id ? (
                     <span
@@ -221,7 +284,7 @@ export default function ScrollHandoffSection({
                         aria-hidden="true"
                         style={{
                             position: "absolute",
-                            top: `${i * (scrollPerHold + scrollPerHandoff)}dvh`,
+                            top: `${paneRestStart(i, scrollPerHold, scrollPerHandoff)}dvh`,
                             left: 0,
                             width: 1,
                             height: 1,
@@ -231,7 +294,15 @@ export default function ScrollHandoffSection({
             )}
             <div style={{ position: "sticky", top: 0, height: "100dvh" }}>
                 {/* Content panel: starts `squaresSlice` down so the strip above
-                    it stays clear for the hero's floating squares. */}
+                    it stays clear for the hero's floating squares.
+
+                    Clipped sideways only. The parked panes sit at ±100% and
+                    must stay hidden, but a work pane's phone rises ~54px above
+                    the panel into the squares strip, so the top edge can't
+                    clip. `clip` rather than `hidden` is what allows that —
+                    hidden on one axis forces the other to auto — and it also
+                    means the panel is never a scroll container, so focusing a
+                    link in a parked pane can't scroll the panes sideways. */}
                 <div
                     style={{
                         position: "absolute",
@@ -242,7 +313,8 @@ export default function ScrollHandoffSection({
                         zIndex: 30,
                         backgroundColor: "#000",
                         color: "#fff",
-                        overflow: "hidden",
+                        overflowX: "clip",
+                        overflowY: "visible",
                         fontFamily:
                             "'Space Grotesk', system-ui, sans-serif",
                     }}
@@ -272,6 +344,10 @@ export default function ScrollHandoffSection({
 }
 
 // ── Built-in panes ───────────────────────────────────────────────────────────
+//
+// Their type lives in index.css (.pane-eyebrow, .pane-heading, .pane-paragraph,
+// .pane-link) rather than inline, because WorkPane.tsx uses the same styles and
+// needs media queries on top of them. One definition, shared.
 
 /**
  * A text pane. Only `heading` is required — passing just that gives a
@@ -289,44 +365,15 @@ export function TextPane({
 }) {
     return (
         <div style={{ maxWidth: 760, width: "100%", margin: "0 auto" }}>
-            {label && <p style={eyebrow}>{label}</p>}
-            <h2
-                style={{
-                    margin: label ? "24px 0 0" : 0,
-                    fontSize: "clamp(26px, 4.4vw, 48px)",
-                    lineHeight: 1.1,
-                    letterSpacing: "-0.02em",
-                    fontWeight: 500,
-                    // balance, not pretty: it splits a heading into roughly
-                    // equal lines instead of leaving a single word stranded.
-                    // Measured on the body paragraph earlier, balance genuinely
-                    // equalises (533/559/27 became 415/364/339) whereas pretty
-                    // only nudged the break. Browsers cap balance at ~6 lines,
-                    // which headings never reach.
-                    textWrap: "balance",
-                }}
-            >
-                {heading}
-            </h2>
+            {label && <p className="pane-eyebrow">{label}</p>}
+            <h2 className="pane-heading">{heading}</h2>
             {paragraph && (
-                <p
-                    style={{
-                        margin: "24px 0 0",
-                        // 600, not 560: at 560 the "What we do" copy broke to
-                        // three lines with "do." stranded alone on the last
-                        // one. The extra 40px pulls it up to two (570 + 553).
-                        maxWidth: 600,
-                        fontSize: "clamp(15px, 2vw, 18px)",
-                        lineHeight: 1.6,
-                        color: "rgba(255,255,255,0.62)",
-                        // Safety net at other widths. Note it did NOT fix the
-                        // case above on its own — Chrome still left a 57px last
-                        // line — so the measure is doing the real work.
-                        textWrap: "pretty",
-                    }}
-                >
-                    {paragraph}
-                </p>
+                // 600px measure (the class default), not 560: at 560 the "What
+                // we do" copy broke to three lines with "do." stranded alone
+                // on the last one. The extra 40px pulls it up to two (570 +
+                // 553). text-wrap: pretty is only a safety net at other widths
+                // — it did NOT fix that case on its own.
+                <p className="pane-paragraph">{paragraph}</p>
             )}
         </div>
     )
@@ -349,133 +396,18 @@ export function ContactPane({
 }) {
     return (
         <div style={{ maxWidth: 760, width: "100%", margin: "0 auto" }}>
-            <p style={eyebrow}>{label}</p>
-            <h2
-                style={{
-                    margin: "24px 0 0",
-                    fontSize: "clamp(26px, 4.4vw, 48px)",
-                    lineHeight: 1.1,
-                    letterSpacing: "-0.02em",
-                    fontWeight: 500,
-                    // balance, not pretty: it splits a heading into roughly
-                    // equal lines instead of leaving a single word stranded.
-                    // Measured on the body paragraph earlier, balance genuinely
-                    // equalises (533/559/27 became 415/364/339) whereas pretty
-                    // only nudged the break. Browsers cap balance at ~6 lines,
-                    // which headings never reach.
-                    textWrap: "balance",
-                }}
-            >
-                {heading}
-            </h2>
-            <p
-                style={{
-                    margin: "24px 0 0",
-                    maxWidth: 560,
-                    fontSize: "clamp(15px, 2vw, 18px)",
-                    lineHeight: 1.6,
-                    color: "rgba(255,255,255,0.62)",
-                    textWrap: "pretty",
-                }}
-            >
+            <p className="pane-eyebrow">{label}</p>
+            <h2 className="pane-heading">{heading}</h2>
+            <p className="pane-paragraph" style={{ maxWidth: 560 }}>
                 {paragraph}
             </p>
             <a
+                className="pane-link"
                 href={`mailto:${email}`}
-                style={{
-                    display: "inline-block",
-                    marginTop: 28,
-                    fontSize: "clamp(18px, 2.6vw, 26px)",
-                    letterSpacing: "-0.01em",
-                    fontWeight: 500,
-                    color: "#fff",
-                    textDecoration: "none",
-                    borderBottom: "1px solid rgba(255,255,255,0.35)",
-                    paddingBottom: 4,
-                }}
+                style={{ marginTop: 28 }}
             >
                 {email}
             </a>
-        </div>
-    )
-}
-
-export function WorkPane({
-    label = "Selected work",
-    items = PLACEHOLDER_WORK,
-}: {
-    label?: string
-    items?: WorkItem[]
-}) {
-    return (
-        <div style={{ width: "100%", maxWidth: 1180, margin: "0 auto" }}>
-            <p style={eyebrow}>{label}</p>
-            <div
-                className="work-rail"
-                style={{
-                    display: "flex",
-                    gap: 20,
-                    marginTop: 28,
-                    overflowX: "auto",
-                    paddingBottom: 12,
-                }}
-            >
-                {items.map((item) => (
-                    <article
-                        key={item.index}
-                        style={{
-                            flex: "0 0 clamp(210px, 24vw, 270px)",
-                            minHeight: 280,
-                            border: "1px solid rgba(255,255,255,0.14)",
-                            padding: 22,
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 12,
-                        }}
-                    >
-                        <span
-                            style={{
-                                fontSize: 11,
-                                letterSpacing: "0.18em",
-                                color: "rgba(255,255,255,0.35)",
-                            }}
-                        >
-                            {item.index}
-                        </span>
-                        <h3
-                            style={{
-                                margin: 0,
-                                fontSize: 21,
-                                fontWeight: 500,
-                                letterSpacing: "-0.01em",
-                            }}
-                        >
-                            {item.title}
-                        </h3>
-                        <p
-                            style={{
-                                margin: 0,
-                                fontSize: 14,
-                                lineHeight: 1.6,
-                                color: "rgba(255,255,255,0.55)",
-                            }}
-                        >
-                            {item.blurb}
-                        </p>
-                        <span
-                            style={{
-                                marginTop: "auto",
-                                fontSize: 11,
-                                letterSpacing: "0.18em",
-                                textTransform: "uppercase",
-                                color: "rgba(255,255,255,0.4)",
-                            }}
-                        >
-                            {item.tag}
-                        </span>
-                    </article>
-                ))}
-            </div>
         </div>
     )
 }
@@ -497,12 +429,4 @@ const paneStyle: Omit<
     // the full height and slides behind the bar — this only keeps the text
     // centred in the part you can actually see.
     padding: `0 28px ${FOOTER_HEIGHT}px`,
-}
-
-const eyebrow: CSSProperties = {
-    margin: 0,
-    fontSize: 11,
-    letterSpacing: "0.22em",
-    textTransform: "uppercase",
-    color: "rgba(255,255,255,0.45)",
 }
