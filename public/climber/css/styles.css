@@ -134,4 +134,57 @@ body {
 .legal th, .legal td { text-align: left; vertical-align: top; padding: 12px 16px; font-size: 16px; }
 .legal thead th { font-size: 15px; border-bottom: 3px solid var(--line); }
 .legal tbody tr + tr td { border-top: 2px solid var(--soft); }
-.legal td a { overflow-wrap: anywhere; }
+/* Policy links stay on one line. The table already scrolls sideways on a
+   phone, and letting them break (overflow-wrap: anywhere) split "Statement"
+   mid-word in its narrow column. */
+.legal td a { white-space: nowrap; }
+
+/* The footer. It replaced the board's two loose rows (logo and links on one
+   line, the "more from" sentence under it), whose links sat on no common edge.
+   Now everything is on one grid: the brand, then three labelled columns, then
+   the legal line under a rule. "More from us" rather than "More from
+   SquaredMc", because the longer label wrapped to a lone word at phone width. */
+.cl-footer { background: var(--bg); border-top: 3px solid var(--line); }
+.cl-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4cqi, 40px) 36px;
+  display: grid;
+  /* The link columns take their own width, so "Terms (Apple's standard
+     EULA)" stays on one line; the brand takes what is left. */
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 28px clamp(32px, 5cqi, 64px);
+  align-items: start;
+}
+.cl-footer-logo {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+  color: var(--text) !important; text-decoration: none;
+}
+.cl-footer-logo img { width: 36px; height: 36px; border-radius: 10px; border: 3px solid #2A1838; display: block; }
+.cl-footer-logo span { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1; }
+.cl-footer-brand p { margin: 6px 0 0; max-width: 320px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+/* The labels line up with the logo's 44px row: 13px caps, padded to the
+   same height, so the first link in each column starts level with the
+   brand line beneath the logo. */
+.cl-footer-col h2 {
+  margin: 0; min-height: 44px; display: flex; align-items: center;
+  font-family: var(--font-body); font-weight: 400; font-size: 13px;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+.cl-footer-col ul { list-style: none; margin: 0; padding: 0; }
+.cl-footer-col a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; line-height: 1.3; }
+/* 44px rows are for thumbs. With a mouse they read as gaps in the list. */
+@media (pointer: fine) {
+  .cl-footer-col a { min-height: 34px; }
+}
+.cl-footer-legal {
+  grid-column: 1 / -1; margin: 0; padding-top: 22px;
+  border-top: 2px solid var(--soft);
+  font-size: 14px; line-height: 1.6; color: var(--muted);
+}
+@container (max-width: 900px) {
+  .cl-footer-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 24px; }
+  .cl-footer-brand { grid-column: 1 / -1; }
+  /* The address is wider than half a 375px screen. */
+  .cl-footer-contact { grid-column: 1 / -1; }
+}
