@@ -296,6 +296,19 @@ The `www` CNAME points at `squaredmc.github.io` — **without** the repository
 name. Once DNS resolves, turn on *Enforce HTTPS* in the repo's Pages settings;
 GitHub provisions the certificate, which can take up to an hour.
 
+### App pages in `public/`
+
+Each app's site is a folder of plain HTML that Vite copies into `dist/` as is:
+`public/nearempty/` (built in its own repo, Refuelr-website, and copied in) and
+`public/climber/` (converted from the Claude Design canvas "Climber website";
+its homepage's opening comment covers the name and going live). GitHub Pages
+serves only the root `404.html`, which hands a miss under an app's folder to
+that app's own `404.html`: an app with a 404 page goes in its `apps` list.
+
+`public/climber/privacy.html` is the address the game and App Store Connect
+link to, so it must not move. Its wording is the policy; change it only as a
+policy change, with a new "Last updated" date.
+
 ### Base path
 
 `vite.config.ts` uses `base: './'` — relative asset URLs, so one build serves

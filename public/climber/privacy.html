@@ -1,291 +1,254 @@
-<!DOCTYPE html>
-<!-- Draft written with AI assistance. Have a solicitor review before launch. -->
+<!doctype html>
+<!-- Draft written with AI assistance. Have a solicitor review before launch.
+     The game's consent screen and App Store Connect link to this address:
+     https://squaredmc.com/climber/privacy.html. Don't move it. -->
 <html lang="en-GB">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — Climber</title>
 <meta name="description" content="How the Climber game and this page use your information: no account, your progress kept on your phone, purchases and Game Center through Apple, and no ads or tracking.">
 <link rel="canonical" href="https://squaredmc.com/climber/privacy.html">
-<meta name="theme-color" content="#4fa672">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Privacy Policy — Climber">
-<meta property="og:description" content="How the Climber game uses your information.">
-<meta property="og:url" content="https://squaredmc.com/climber/privacy.html">
 <meta property="og:site_name" content="Climber">
 <meta property="og:locale" content="en_GB">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<!-- Everything is inline and the fonts are the device's own, so this page
-     loads nothing from anyone else: section 11 says so. -->
-<style>
-  :root {
-    --bg: #f6f8f5;
-    --card: #ffffff;
-    --text: #1d2420;
-    --muted: #5b665f;
-    --line: #dde4de;
-    --brand: #2f7a4d;
-    --brand-soft: #e5f2e9;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121614;
-      --card: #1a201c;
-      --text: #e6ebe7;
-      --muted: #9aa69e;
-      --line: #2c3530;
-      --brand: #7fd09d;
-      --brand-soft: #1f2d24;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-  .skip-link { position: absolute; left: -999px; }
-  .skip-link:focus { left: 16px; top: 16px; background: var(--card); padding: 8px 12px; border-radius: 8px; }
-  a { color: var(--brand); }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
-  header { padding: 28px 0 8px; }
-  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
-  .brand img { width: 48px; height: 48px; border-radius: 11px; }
-  .brand span { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
-  .eyebrow { display: block; margin-top: 28px; color: var(--brand); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; }
-  h1 { margin: 4px 0 6px; font-size: 38px; line-height: 1.15; letter-spacing: -0.02em; }
-  .meta { margin: 0 0 28px; color: var(--muted); font-size: 15px; }
-  .summary {
-    background: var(--brand-soft);
-    border-radius: 16px;
-    padding: 20px 22px 8px;
-    margin-bottom: 12px;
-  }
-  .summary h2 { margin-top: 0; }
-  h2 { margin: 36px 0 8px; font-size: 22px; line-height: 1.3; }
-  ul { padding-left: 22px; }
-  li { margin-bottom: 8px; }
-  .table-scroll { overflow-x: auto; margin: 12px 0; }
-  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; font-size: 15px; }
-  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  th { font-weight: 600; }
-  td a { overflow-wrap: anywhere; }
-  tr:last-child td { border-bottom: none; }
-  address { font-style: normal; }
-  footer { margin-top: 56px; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-  @media (max-width: 520px) {
-    body { font-size: 16px; }
-    h1 { font-size: 30px; }
-  }
-</style>
+<meta property="og:title" content="Privacy Policy — Climber">
+<meta property="og:description" content="How the Climber game and this page use your information: no account, your progress kept on your phone, purchases and Game Center through Apple, and no ads or tracking.">
+<meta property="og:url" content="https://squaredmc.com/climber/privacy.html">
+<meta property="og:image" content="https://squaredmc.com/climber/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://squaredmc.com/climber/assets/og-image.png">
+<meta name="theme-color" content="#FFF4E2">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/Baloo2-Variable.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+<!-- Going live: add <meta name="apple-itunes-app" content="app-id=APP_STORE_ID"> here. -->
 </head>
 <body>
-
+<div id="top" class="cl cl-auto" style="container-type: inline-size; background: var(--bg); color: var(--text); font-family: var(--font-body); font-weight: 400; font-size: 17px; line-height: 1.55; ">
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header>
-  <div class="wrap">
-    <a class="brand" href="https://squaredmc.com/" aria-label="SquaredMc home">
-      <img src="assets/apple-touch-icon.png" alt="" width="48" height="48">
-      <span>Climber</span>
-    </a>
-  </div>
+<header style="position: relative; z-index: 5; background: var(--bg); border-bottom: 3px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 10px clamp(16px, 4cqi, 40px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px; min-width: 0">
+<a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none">
+<img src="assets/icons/app-icon-128.png" alt="" style="width: 40px; height: 40px; border-radius: 11px; border: 3px solid #2A1838; display: block">
+<span style="font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1">Climber</span>
+</a>
+<a href="https://squaredmc.com/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--muted); white-space: nowrap">by SquaredMc</a>
+</div>
+<nav class="cl-nav" aria-label="Main" style="align-items: center; gap: 2px"><a href="index.html#how" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 16px">How it plays</a><a href="index.html#levels" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 16px">Levels</a><a href="index.html#worlds" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 16px">Worlds</a><a href="index.html#faq" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 16px">FAQ</a><a href="support.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 16px">Support</a><a href="index.html#download" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-left: 8px; border-radius: 14px; background: #FFCE3A; color: #2A1838; border: 3px solid #2A1838; box-shadow: 0 3px 0 #2A1838; text-decoration: none; font-size: 15px; white-space: nowrap">App Store: coming soon</a></nav>
+<button class="cl-menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" style="align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: var(--card); border: 3px solid var(--line); box-shadow: 0 3px 0 var(--line); color: var(--text); cursor: pointer; padding: 0">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav id="mobile-menu" aria-label="Menu" hidden style="padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+<a href="index.html#how" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 18px; background: var(--card); border: 3px solid var(--line)">How it plays</a><a href="index.html#levels" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 18px; background: var(--card); border: 3px solid var(--line)">Levels</a><a href="index.html#worlds" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 18px; background: var(--card); border: 3px solid var(--line)">Worlds</a><a href="index.html#faq" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 18px; background: var(--card); border: 3px solid var(--line)">FAQ</a><a href="support.html" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 18px; background: var(--card); border: 3px solid var(--line)">Support</a>
+<a href="index.html#download" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: #FFCE3A; color: #2A1838; border: 3px solid #2A1838; box-shadow: 0 3px 0 #2A1838; text-decoration: none; font-size: 18px">App Store: coming soon</a>
+</nav>
 </header>
+<main id="main" class="legal" style="max-width: 760px; margin: 0 auto; padding: clamp(40px, 6cqi, 80px) clamp(16px, 4cqi, 40px) clamp(64px, 8cqi, 104px)">
+<h1>Privacy Policy</h1>
+<p class="meta">Last updated: 29 November 2026 &nbsp;&middot;&nbsp; Applies to the Climber iOS game and this page.</p>
+<div class="summary">
+  <h2>The short version</h2>
+  <ul>
+    <li>There's no account. We don't ask for your name, email address or phone number.</li>
+    <li>Your progress, coins and settings are saved on your phone, not sent to us.</li>
+    <li>Purchases go through Apple. We never see your payment details.</li>
+    <li>Leaderboards and achievements use Apple's Game Center, if you're signed in to it.</li>
+    <li>Climber has no ads, no analytics and no tracking.</li>
+  </ul>
+</div>
 
-<main id="main">
-  <div class="wrap">
-    <span class="eyebrow">Legal</span>
-    <h1>Privacy Policy</h1>
-    <p class="meta">Last updated: 28 November 2026 &nbsp;·&nbsp; Applies to the Climber iOS game and this page.</p>
+<h2>1. Who we are</h2>
+<p>
+  Climber is an iOS game where you hop up a tower before the flood catches you. It's made by SQUAREDMC LTD
+  ("we", "us"), a company registered in England and Wales with company number 16175464, whose registered office is
+  at 17 Poole Road, Epsom, KT19 9SQ.
+</p>
+<p>
+  This policy explains what information Climber and this page use, why, and your rights. We're the controller of
+  the personal data described here. If you have any questions, email us at
+  <a href="mailto:hello@squaredmc.com">hello@squaredmc.com</a>.
+</p>
 
-    <div class="summary">
-      <h2>The short version</h2>
-      <ul>
-        <li>There's no account. We don't ask for your name, email address or phone number.</li>
-        <li>Your progress, coins and settings are saved on your phone, not sent to us.</li>
-        <li>Purchases go through Apple. We never see your payment details.</li>
-        <li>Leaderboards and achievements use Apple's Game Center, if you're signed in to it.</li>
-        <li>Climber has no ads, no analytics and no tracking.</li>
-      </ul>
-    </div>
+<h2>2. Your progress, stored on your phone</h2>
+<p>
+  Climber saves your game on your device so you can pick up where you left off: the levels you've completed and
+  their stars, your best heights, your coins, the characters and costumes you own, your daily missions, your
+  sound and vibration settings, and a record of the purchases you've made (see section 3).
+</p>
+<p>
+  This save stays on your phone. Climber doesn't send it to us or to anyone else, and we can't see it. It may be
+  included in your device's own iCloud or computer backup, which Apple handles. Deleting Climber deletes the save,
+  but you can get your purchases back (section 3).
+</p>
+<p>
+  To decide whether to show the ads question described in section 5, Climber reads your device's region setting
+  (for example, United Kingdom). It uses this on your phone and doesn't send it anywhere.
+</p>
 
-    <h2>1. Who we are</h2>
-    <p>
-      Climber is an iOS game where you hop up a tower before the flood catches you. It's made by SQUAREDMC LTD
-      ("we", "us"), a company registered in England and Wales with company number 16175464, whose registered office is
-      at 17 Poole Road, Epsom, KT19 9SQ.
-    </p>
-    <p>
-      This policy explains what information Climber and this page use, why, and your rights. We're the controller of
-      the personal data described here. If you have any questions, email us at
-      <a href="mailto:hello@squaredmc.com">hello@squaredmc.com</a>.
-    </p>
+<h2>3. In-app purchases</h2>
+<p>
+  You can buy coins, Remove Ads and the Starter Pack in the shop. Purchases are handled by Apple through the App
+  Store, using your Apple Account. Apple takes the payment; we never see your card or payment details, your name or
+  your Apple Account email address.
+</p>
+<p>
+  When you buy something, Apple sends the game a signed record of the transaction. Climber checks it and keeps the
+  transaction number in its save on your phone, so that each purchase is given to you exactly once. When you
+  reinstall the game, or tap Restore Purchases in Settings, Apple tells the game what you already own.
+</p>
+<p>
+  Apple gives us sales reports, such as how many of each item were sold and in which countries. These don't tell us
+  who you are.
+</p>
 
-    <h2>2. Your progress, stored on your phone</h2>
-    <p>
-      Climber saves your game on your device so you can pick up where you left off: the levels you've completed and
-      their stars, your best heights, your coins, the characters and costumes you own, your daily missions, your
-      sound and vibration settings, and a record of the purchases you've made (see section 3).
-    </p>
-    <p>
-      This save stays on your phone. Climber doesn't send it to us or to anyone else, and we can't see it. It may be
-      included in your device's own iCloud or computer backup, which Apple handles. Deleting Climber deletes the save,
-      but you can get your purchases back (section 3).
-    </p>
-    <p>
-      To decide whether to show the ads question described in section 5, Climber reads your device's region setting
-      (for example, United Kingdom). It uses this on your phone and doesn't send it anywhere.
-    </p>
+<h2>4. Game Center</h2>
+<p>
+  If you're signed in to Game Center on your iPhone, Climber sends your best height to Game Center leaderboards and
+  reports the achievements you unlock. Game Center is run by Apple: other players may see your Game Center nickname,
+  score and achievements, depending on your Game Center settings, and we can see the leaderboards too. We don't
+  receive your Apple Account details.
+</p>
+<p>
+  You can play without Game Center. To stop sharing, sign out in iOS Settings → Game Center, or change who can see
+  your profile there.
+</p>
 
-    <h2>3. In-app purchases</h2>
-    <p>
-      You can buy coins, Remove Ads and the Starter Pack in the shop. Purchases are handled by Apple through the App
-      Store, using your Apple Account. Apple takes the payment; we never see your card or payment details, your name or
-      your Apple Account email address.
-    </p>
-    <p>
-      When you buy something, Apple sends the game a signed record of the transaction. Climber checks it and keeps the
-      transaction number in its save on your phone, so that each purchase is given to you exactly once. When you
-      reinstall the game, or tap Restore Purchases in Settings, Apple tells the game what you already own.
-    </p>
-    <p>
-      Apple gives us sales reports, such as how many of each item were sold and in which countries. These don't tell us
-      who you are.
-    </p>
+<h2>5. Advertising</h2>
+<p>
+  This version of Climber shows no ads and doesn't track you across other companies' apps or websites. It doesn't
+  ask for permission to track you.
+</p>
+<p>
+  In the United Kingdom, the European Economic Area and Switzerland, Climber asks whether an ad partner may use data
+  from your device to choose ads that suit you. Your answer is saved on your phone, and either answer gets the same
+  game. While Climber shows no ads, nothing is shared because of it. You can change your answer at any time in
+  Settings → Privacy and ads settings.
+</p>
+<p>
+  If we add ads in a future version, we'll update this policy first, name the ad partner and what it receives, and
+  use your answer to that question before any ad loads.
+</p>
 
-    <h2>4. Game Center</h2>
-    <p>
-      If you're signed in to Game Center on your iPhone, Climber sends your best height to Game Center leaderboards and
-      reports the achievements you unlock. Game Center is run by Apple: other players may see your Game Center nickname,
-      score and achievements, depending on your Game Center settings, and we can see the leaderboards too. We don't
-      receive your Apple Account details.
-    </p>
-    <p>
-      You can play without Game Center. To stop sharing, sign out in iOS Settings → Game Center, or change who can see
-      your profile there.
-    </p>
+<h2>6. Usage, analytics and crash data</h2>
+<p>
+  Climber doesn't include any analytics or crash-reporting tools. If you've chosen to share analytics with app
+  developers in your iPhone's settings, Apple may share crash reports and usage statistics with us, which don't
+  identify you. If you install a test version through TestFlight, Apple also gives us any feedback, screenshots or
+  crash reports you choose to send, with the email address you're invited with.
+</p>
 
-    <h2>5. Advertising</h2>
-    <p>
-      This version of Climber shows no ads and doesn't track you across other companies' apps or websites. It doesn't
-      ask for permission to track you.
-    </p>
-    <p>
-      In the United Kingdom, the European Economic Area and Switzerland, Climber asks whether an ad partner may use data
-      from your device to choose ads that suit you. Your answer is saved on your phone, and either answer gets the same
-      game. While Climber shows no ads, nothing is shared because of it. You can change your answer at any time in
-      Settings → Privacy and ads settings.
-    </p>
-    <p>
-      If we add ads in a future version, we'll update this policy first, name the ad partner and what it receives, and
-      use your answer to that question before any ad loads.
-    </p>
+<h2>7. What we don't collect</h2>
+<p>
+  We don't ask you to create an account, and we don't collect your name, email address, phone number or location.
+  Climber doesn't access your contacts, photos, camera, microphone, calendar or location, and it doesn't send
+  notifications. It doesn't connect to any server of ours.
+</p>
+<p>
+  The only exception is if you email us: we'll have your email address and whatever you include, and we'll use them
+  only to reply to you.
+</p>
 
-    <h2>6. Usage, analytics and crash data</h2>
-    <p>
-      Climber doesn't include any analytics or crash-reporting tools. If you've chosen to share analytics with app
-      developers in your iPhone's settings, Apple may share crash reports and usage statistics with us, which don't
-      identify you. If you install a test version through TestFlight, Apple also gives us any feedback, screenshots or
-      crash reports you choose to send, with the email address you're invited with.
-    </p>
+<h2>8. Third parties</h2>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th scope="col">Provider</th><th scope="col">What for</th><th scope="col">Their policy</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Apple</td>
+        <td>App Store distribution, in-app purchases, Game Center, TestFlight, and the crash reports you choose to share.</td>
+        <td><a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">apple.com/legal/privacy</a></td>
+      </tr>
+      <tr>
+        <td>GitHub</td>
+        <td>Hosts this page.</td>
+        <td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Apple and GitHub may process information outside the UK. Where they do, they rely on safeguards recognised under
+  UK law, such as the UK Extension to the EU–US Data Privacy Framework or standard contractual clauses.
+</p>
 
-    <h2>7. What we don't collect</h2>
-    <p>
-      We don't ask you to create an account, and we don't collect your name, email address, phone number or location.
-      Climber doesn't access your contacts, photos, camera, microphone, calendar or location, and it doesn't send
-      notifications. It doesn't connect to any server of ours.
-    </p>
-    <p>
-      The only exception is if you email us: we'll have your email address and whatever you include, and we'll use them
-      only to reply to you.
-    </p>
+<h2>9. Legal basis and your rights</h2>
+<p>Under UK data protection law (the UK GDPR and the Data Protection Act 2018), we rely on:</p>
+<ul>
+  <li><strong>Contract</strong> to give you what you buy, and to restore it when you ask.</li>
+  <li>
+    <strong>Legitimate interests</strong> to keep leaderboards and achievements working when you've signed in to
+    Game Center, and to read the crash reports Apple shares so we can fix problems.
+  </li>
+  <li><strong>Consent</strong> for personalised ads, if we ever add ads. You can withdraw it in Settings at any time.</li>
+</ul>
+<p>
+  You have the right to access, correct or delete your personal data, to object to or restrict how we use it, to
+  data portability, and to withdraw any consent you've given. Because we don't hold information that identifies you
+  (there's no account, and your save stays on your phone), there's usually nothing we can find to give you or
+  delete. Deleting Climber removes its save. Your Game Center data is held by Apple, which you can manage at
+  <a href="https://privacy.apple.com/" target="_blank" rel="noopener">privacy.apple.com</a>.
+</p>
+<p>
+  To make a request, email <a href="mailto:hello@squaredmc.com">hello@squaredmc.com</a>. If you're unhappy with how
+  we've handled your information, you can complain to the Information Commissioner's Office at
+  <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a> or on 0303 123 1113.
+</p>
 
-    <h2>8. Third parties</h2>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr><th scope="col">Provider</th><th scope="col">What for</th><th scope="col">Their policy</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Apple</td>
-            <td>App Store distribution, in-app purchases, Game Center, TestFlight, and the crash reports you choose to share.</td>
-            <td><a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">apple.com/legal/privacy</a></td>
-          </tr>
-          <tr>
-            <td>GitHub</td>
-            <td>Hosts this page.</td>
-            <td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>
-      Apple and GitHub may process information outside the UK. Where they do, they rely on safeguards recognised under
-      UK law, such as the UK Extension to the EU–US Data Privacy Framework or standard contractual clauses.
-    </p>
+<h2>10. Children</h2>
+<p>
+  Climber can be played by anyone, and it doesn't collect personal information from anyone, children included. Apple
+  lets parents control purchases with Ask to Buy and Screen Time. If you think a child has emailed us information,
+  contact us and we'll delete it.
+</p>
 
-    <h2>9. Legal basis and your rights</h2>
-    <p>Under UK data protection law (the UK GDPR and the Data Protection Act 2018), we rely on:</p>
-    <ul>
-      <li><strong>Contract</strong> to give you what you buy, and to restore it when you ask.</li>
-      <li>
-        <strong>Legitimate interests</strong> to keep leaderboards and achievements working when you've signed in to
-        Game Center, and to read the crash reports Apple shares so we can fix problems.
-      </li>
-      <li><strong>Consent</strong> for personalised ads, if we ever add ads. You can withdraw it in Settings at any time.</li>
-    </ul>
-    <p>
-      You have the right to access, correct or delete your personal data, to object to or restrict how we use it, to
-      data portability, and to withdraw any consent you've given. Because we don't hold information that identifies you
-      (there's no account, and your save stays on your phone), there's usually nothing we can find to give you or
-      delete. Deleting Climber removes its save. Your Game Center data is held by Apple, which you can manage at
-      <a href="https://privacy.apple.com/" target="_blank" rel="noopener">privacy.apple.com</a>.
-    </p>
-    <p>
-      To make a request, email <a href="mailto:hello@squaredmc.com">hello@squaredmc.com</a>. If you're unhappy with how
-      we've handled your information, you can complain to the Information Commissioner's Office at
-      <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a> or on 0303 123 1113.
-    </p>
+<h2>11. This page</h2>
+<p>
+  This page doesn't use cookies, analytics or advertising. Its fonts are served from this site, and it loads nothing from other companies.
+  It's hosted on GitHub Pages, which may log your IP address to keep the site secure and running.
+</p>
 
-    <h2>10. Children</h2>
-    <p>
-      Climber can be played by anyone, and it doesn't collect personal information from anyone, children included. Apple
-      lets parents control purchases with Ask to Buy and Screen Time. If you think a child has emailed us information,
-      contact us and we'll delete it.
-    </p>
+<h2>12. Changes to this policy</h2>
+<p>
+  If we change this policy, we'll update the date at the top of this page. If a change is significant, such as
+  adding ads, we'll also tell you in the game or in the App Store release notes.
+</p>
 
-    <h2>11. This page</h2>
-    <p>
-      This page doesn't use cookies, analytics, advertising or web fonts, and it loads nothing from other companies.
-      It's hosted on GitHub Pages, which may log your IP address to keep the site secure and running.
-    </p>
-
-    <h2>12. Changes to this policy</h2>
-    <p>
-      If we change this policy, we'll update the date at the top of this page. If a change is significant, such as
-      adding ads, we'll also tell you in the game or in the App Store release notes.
-    </p>
-
-    <h2 id="contact-us">13. Contact us</h2>
-    <p>Questions about this policy or your information:</p>
-    <address>
-      SQUAREDMC LTD<br>
-      17 Poole Road, Epsom, KT19 9SQ<br>
-      Registered in England and Wales, company number 16175464<br>
-      <a href="mailto:hello@squaredmc.com">hello@squaredmc.com</a>
-    </address>
-  </div>
+<h2 id="contact-us">13. Contact us</h2>
+<p>Questions about this policy or your information:</p>
+<address>
+  SQUAREDMC LTD<br>
+  17 Poole Road, Epsom, KT19 9SQ<br>
+  Registered in England and Wales, company number 16175464<br>
+  <a href="mailto:hello@squaredmc.com">hello@squaredmc.com</a>
+</address>
 </main>
-
-<footer>
-  <div class="wrap">
-    <p>© 2026 SquaredMc Ltd. Registered in England and Wales, company no. 16175464. Registered office: 17 Poole Road, Epsom, KT19 9SQ. <a href="https://squaredmc.com/">squaredmc.com</a></p>
-  </div>
+<footer style="background: var(--bg); border-top: 3px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 36px clamp(16px, 4cqi, 40px) 44px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px">
+<a href="index.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none">
+<img src="assets/icons/app-icon-128.png" alt="" style="width: 36px; height: 36px; border-radius: 10px; border: 3px solid #2A1838; display: block">
+<span style="font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1">Climber</span>
+</a>
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 0 24px">
+<a href="support.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 16px">Support</a><a href="privacy.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 16px">Privacy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 16px">Terms (Apple's standard EULA)</a><a href="https://squaredmc.com/" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 16px">SquaredMc</a>
+</nav>
+</div>
+<p style="margin: 0; font-size: 16px; color: var(--muted)">More from SquaredMc: <a href="../nearempty/">NearEmpty</a> and <a href="https://netti-app.com/">Netti</a>. Contact: <a href="mailto:hello@squaredmc.com">hello@squaredmc.com</a></p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted)">&copy; 2026 Climber, built by SquaredMc Ltd. Registered in England and Wales, company no. 16175464. Registered office: 17 Poole Road, Epsom, KT19 9SQ.</p>
+</div>
 </footer>
-
+</div>
+<script src="js/main.js"></script>
 </body>
 </html>
