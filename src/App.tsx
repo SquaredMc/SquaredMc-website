@@ -15,12 +15,14 @@ export default function App() {
             <SquaredMcIntroHero
                 // Work and About are parked until there's real content behind
                 // them. Contact scrolls to the contact pane — see paneAnchors.
-                // The app links are relative ("refuelr/", not "/refuelr/") for
-                // the same reason vite.config.ts uses base './': they have to
-                // resolve on squaredmc.com and on the github.io project-path
-                // fallback.
+                // The on-site app links are relative ("nearempty/", not
+                // "/nearempty/") for the same reason vite.config.ts uses base
+                // './': they have to resolve on squaredmc.com and on the
+                // github.io project-path fallback. Netti lives on its own
+                // domain, so its link is absolute.
                 navItems={[
-                    { label: "Refuelr", href: "refuelr/" },
+                    { label: "NearEmpty", href: "nearempty/" },
+                    { label: "Netti", href: "https://netti-app.com/" },
                     { label: "Musette", href: "musette/" },
                     { label: "Contact", href: "#contact" },
                 ]}
