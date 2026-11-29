@@ -89,38 +89,34 @@ export function paneKeyframes(
     return { input, output }
 }
 
-export interface WorkItem {
-    /** Small index/eyebrow shown above the title, e.g. "01". */
-    index: string
-    title: string
-    blurb: string
-    tag: string
+/**
+ * Scroll offset, in vh from the top of the stage, where pane `i` begins its
+ * hold: it has finished arriving and is sitting still. paneAnchors drops each
+ * anchor here, so `#id` lands on a settled pane.
+ */
+export function paneRestStart(i: number, hold: number, handoff: number): number {
+    return i * (hold + handoff)
 }
 
-/** Placeholder cards — swap for real case studies. See README "Open TODOs". */
-export const PLACEHOLDER_WORK: WorkItem[] = [
-    {
-        index: "01",
-        title: "Project One",
-        blurb: "Placeholder card. Real case-study content still to come.",
-        tag: "Product",
-    },
-    {
-        index: "02",
-        title: "Project Two",
-        blurb: "Placeholder card. Real case-study content still to come.",
-        tag: "iOS",
-    },
-    {
-        index: "03",
-        title: "Project Three",
-        blurb: "Placeholder card. Real case-study content still to come.",
-        tag: "Design System",
-    },
-    {
-        index: "04",
-        title: "Project Four",
-        blurb: "Placeholder card. Real case-study content still to come.",
-        tag: "Web",
-    },
-]
+/**
+ * Which pane is settled (fully arrived and not yet leaving) at `progress`, or
+ * null while a handoff has panes in motion.
+ *
+ * Pane i sits at 0% from the moment its arriving handoff reaches `settled`
+ * until the end of its own hold. The first pane has no arriving handoff and
+ * the last has no leaving one, so their windows run to the ends of the range.
+ */
+export function settledPaneAt(
+    progress: number,
+    n: number,
+    { hold, handoff, settled }: HandoffTiming
+): number | null {
+    const vh = progress * stageRunway(n, hold, handoff)
+    const unit = hold + handoff
+    for (let i = 0; i < n; i++) {
+        const from = i === 0 ? -Infinity : (i - 1) * unit + hold + handoff * settled
+        const to = i === n - 1 ? Infinity : i * unit + hold
+        if (vh >= from && vh <= to) return i
+    }
+    return null
+}

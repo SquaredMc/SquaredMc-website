@@ -1,0 +1,480 @@
+/* Selected work panes — see WorkPane.tsx for the layout in words.
+
+   Type comes from the shared pane classes in index.css (.pane-eyebrow,
+   .pane-heading, .pane-paragraph, .pane-link), the same ones TextPane and
+   ContactPane use; only work-specific pieces are defined here.
+
+   The phone's size lives in four custom properties on .work-pane so the
+   desktop, mid-width and phone layouts each restate the frame in one place.
+   56px below is FOOTER_HEIGHT (src/lib/layout.ts): the pane's bottom padding,
+   which the phone has to reach past to run behind the footer. */
+
+.work-pane {
+    --phone-w: 300px;
+    --phone-pad: 9px;
+    --phone-r: 46px;
+    --screen-r: 37px;
+
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.work-copy {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    /* Leaves the right-hand side to the phone column (phone + screen buttons
+       + breathing room). 640 rather than the paragraph's 600 so Netti's action
+       row — badge, Android marker, Visit, eyebrow, about 614px — fits on one
+       line at full width; the description keeps its own 600 measure. */
+    max-width: min(640px, calc(100% - var(--phone-w) - 100px));
+}
+
+/* ── Title row: icon, name, optional "Coming soon" tag ────────────────── */
+
+.work-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: 24px;
+}
+
+.work-title .pane-heading {
+    margin: 0;
+}
+
+.work-icon {
+    display: block;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+}
+
+.work-soon-tag {
+    padding: 6px 9px 5px;
+    border: 1px solid #ffce3a;
+    color: #ffce3a;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.work-tagline {
+    margin: 20px 0 0;
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+.work-desc {
+    margin-top: 16px;
+}
+
+/* ── Action row: badge (or marker), "Visit", platform eyebrow ─────────── */
+
+.work-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 22px;
+    margin-top: 32px;
+}
+
+/* Apple's badge, unmodified, at 48px tall — over Apple's 40px minimum. */
+.work-badge {
+    display: block;
+    flex: none;
+    line-height: 0;
+    border-radius: 8px;
+}
+
+.work-badge img {
+    display: block;
+    height: 48px;
+    width: auto;
+}
+
+/* Not-yet markers sit where a badge would, at the badge's height. Plain
+   text, not links. */
+.work-marker {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.work-actions .pane-link {
+    margin: 0;
+}
+
+/* ── Progress rail ────────────────────────────────────────────────────── */
+
+.progress-rail {
+    display: flex;
+    gap: 12px;
+    margin-top: 44px;
+}
+
+.progress-rail a {
+    display: flex;
+    flex: 1 1 0;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding-top: 12px;
+    border-top: 2px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        color 0.2s,
+        border-color 0.2s;
+}
+
+.progress-rail a:hover {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.progress-rail a[aria-current="true"] {
+    border-top-color: #fff;
+    color: #fff;
+}
+
+.progress-rail-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Phone column ─────────────────────────────────────────────────────────
+   Positioned against the whole pane: from 54px above the panel (into the
+   squares strip) down to the panel's bottom edge, behind the footer. The
+   device is pushed to the bottom with margin-top: auto, finishing 28px into
+   the footer band. When the column is shorter than the phone, an auto margin
+   with no free space is 0, so the phone's TOP stays put and its bottom is
+   what gets cropped — never the other way round. */
+
+.work-stage {
+    position: absolute;
+    top: -54px;
+    bottom: -56px;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 28px;
+    overflow: hidden;
+}
+
+.work-device {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    justify-content: flex-end;
+    margin-top: auto;
+}
+
+.screen-dots {
+    display: flex;
+    flex-direction: column;
+    margin: 96px 4px 0 0;
+}
+
+/* 10px square, 44px hit target. */
+.screen-dot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.screen-dot::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.25);
+    transition: background-color 0.2s;
+}
+
+.screen-dot:hover::before {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.screen-dot[aria-pressed="true"]::before {
+    background: #fff;
+}
+
+.screen-dot:focus-visible,
+.phone:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.phone {
+    display: block;
+    flex: none;
+    width: var(--phone-w);
+    margin: 0;
+    padding: var(--phone-pad);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: var(--phone-r);
+    background: #000;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    appearance: none;
+}
+
+.phone-screen {
+    position: relative;
+    display: block;
+    aspect-ratio: 1206 / 2622;
+    border-radius: var(--screen-r);
+    overflow: hidden;
+    background: #0d0d0d;
+}
+
+/* A true cross-fade: the incoming screen fades in on top while the outgoing
+   one stays fully visible underneath, then drops out. Fading both at once
+   would dip to grey halfway. */
+.phone-screen img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    opacity: 0;
+    z-index: 0;
+}
+
+.phone-screen img.is-prev {
+    opacity: 1;
+    z-index: 1;
+}
+
+.phone-screen img.is-current {
+    opacity: 1;
+    z-index: 2;
+    transition: opacity 500ms ease;
+}
+
+/* ── What's next: an empty square in the phone's place ───────────────────
+   Centred in the visible pane rather than rising out of it — it has no
+   screen to show, so nothing to crop. */
+
+.work-pane--next .work-stage {
+    top: 0;
+    bottom: 0;
+    padding-bottom: 0;
+    justify-content: center;
+}
+
+.work-pane--next .work-device {
+    margin-top: 0;
+}
+
+.next-square {
+    width: var(--phone-w);
+    aspect-ratio: 1;
+    border: 10px solid #fff;
+}
+
+/* ── Mid widths: a smaller phone, rail numbers only ───────────────────── */
+
+@media (min-width: 700px) and (max-width: 959px) {
+    .work-pane {
+        --phone-w: 250px;
+        --phone-pad: 8px;
+        --phone-r: 38px;
+        --screen-r: 31px;
+    }
+
+    .work-copy {
+        max-width: calc(100% - var(--phone-w) - 72px);
+    }
+
+    .progress-rail-label {
+        display: none;
+    }
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────────
+   One column, top-aligned. The pane reaches down past its footer padding to
+   the panel's bottom edge and clips there, so the phone runs behind the
+   footer and is cropped by it. */
+
+@media (max-width: 699px) {
+    .work-pane {
+        --phone-w: 210px;
+        --phone-pad: 6px;
+        --phone-r: 33px;
+        --screen-r: 27px;
+
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        margin-bottom: -56px;
+        padding-top: 14px;
+        overflow: hidden;
+    }
+
+    .work-copy {
+        max-width: none;
+    }
+
+    .progress-rail {
+        order: -1;
+        gap: 8px;
+        margin: 0 0 14px;
+    }
+
+    .progress-rail a {
+        padding-top: 10px;
+    }
+
+    .progress-rail-label,
+    .work-desc,
+    .work-platform {
+        display: none;
+    }
+
+    /* What's next keeps its description: without it the pane is a heading
+       and an email address. */
+    .work-pane--next .work-desc {
+        display: block;
+    }
+
+    .work-title {
+        gap: 10px 14px;
+        margin-top: 14px;
+    }
+
+    .work-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 9px;
+    }
+
+    .work-title .pane-heading {
+        font-size: 32px;
+    }
+
+    .work-tagline {
+        margin-top: 10px;
+        font-size: 17px;
+    }
+
+    .work-actions {
+        gap: 12px 20px;
+        margin-top: 18px;
+    }
+
+    .work-stage,
+    .work-pane--next .work-stage {
+        position: relative;
+        top: auto;
+        bottom: auto;
+        right: auto;
+        display: block;
+        flex: none;
+        margin-top: 22px;
+        padding: 0;
+        overflow: visible;
+    }
+
+    /* Phone centred, screen buttons in the left-hand gutter beside it. */
+    .work-device {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: start;
+        margin-top: 0;
+    }
+
+    .screen-dots {
+        grid-column: 1;
+        justify-self: end;
+        margin: 40px 4px 0 0;
+    }
+
+    .phone,
+    .next-square {
+        grid-column: 2;
+    }
+
+    .next-square {
+        width: 150px;
+    }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────────
+   ScrollHandoffSection stacks the panes as plain sections here (framer's
+   useReducedMotion reads this same query), so there is no pinned panel to
+   rise out of or crop against: the phone joins the flow, whole. */
+
+@media (prefers-reduced-motion: reduce) {
+    .work-pane {
+        align-self: auto;
+        justify-content: space-between;
+        gap: 48px;
+    }
+
+    .work-copy {
+        max-width: 600px;
+    }
+
+    .work-stage,
+    .work-pane--next .work-stage {
+        position: static;
+        flex: none;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .work-device {
+        margin-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 699px) {
+    .work-pane {
+        gap: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        overflow: visible;
+    }
+
+    .work-stage,
+    .work-pane--next .work-stage {
+        margin-top: 28px;
+    }
+
+    /* Stacked, there's no panel height to save, so the description and the
+       platform eyebrow come back. */
+    .work-desc,
+    .work-platform {
+        display: block;
+    }
+}

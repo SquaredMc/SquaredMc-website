@@ -26,15 +26,23 @@ Other scripts:
 
 ```
 src/
-  App.tsx                          page composition
-  index.css                        reset + work-rail scrollbar
+  App.tsx                          page composition, settled pane -> palette
+  index.css                        reset, shared pane type, header nav
   components/
     SquaredMcIntroHero.tsx         animated hero (ported from Framer)
     HeroCopy.tsx                   opening marketing copy (first stage pane)
     ScrollHandoffSection.tsx       pinned stage, horizontal pane handoff
+    WorkPane.tsx                   Selected work panes + What's next
+    WorkPane.css                   their layout (desktop, mid, phone, reduced)
   lib/
-    handoff.ts                     pure keyframe maths + placeholder work data
+    handoff.ts                     pure keyframe + settled-pane + anchor maths
     layout.ts                      SQUARES_SLICE, FOOTER_HEIGHT
+    palette.ts                     SquarePalette, DEFAULT_PALETTE
+    work.ts                        work pane content, palettes, rail
+public/
+  work/<app>/                      icon + three screens per app (WebP)
+  shared/app-store-badge.svg       Apple's badge, used here and by nearempty/
+  nearempty/, climber/             the apps' own static sites
 ```
 
 ### `SquaredMcIntroHero.tsx`
@@ -50,6 +58,10 @@ It covers: the logo intro-draw (border wipe → letter-pixel cascade), the curso
 "liquid pixel-push" distortion on the logo letters *and* the logo border, the
 72 floating background squares with cursor-push physics, and the scroll-driven
 shrink of the logo into a sticky header mark.
+
+It also takes a `palette` (see [Squares take on the app's
+colours](#squares-take-on-the-apps-colours)): only the squares' border colours
+follow it. No physics constant or animation timing changed for that.
 
 Deliberate changes from the Framer source: the border is now made of pushable
 blocks rather than a static path, both letters and border render on a finer
@@ -75,13 +87,35 @@ it needs real content below it to scroll through. `HeroCopy` and
 
 The pinned content stage. **Every text block on the page lives in here and hands
 off horizontally — nothing scrolls vertically past anything else.** `App.tsx`
-passes it an ordered `panes` array; it currently holds the opening copy
-(`HeroCopy`), a "What we do" `TextPane`, a heading-only "Watch this space"
-`TextPane`, and a `ContactPane`.
+passes it an ordered `panes` array of seven:
+
+| # | pane | component | anchor |
+| --- | --- | --- | --- |
+| 0 | intro | `HeroCopy` | |
+| 1 | What we do | `TextPane` | |
+| 2 | NearEmpty | `WorkPane` | `#work` |
+| 3 | Netti | `WorkPane` | `#work-netti` |
+| 4 | Climber | `WorkPane` | `#work-climber` |
+| 5 | What's next | `NextPane` | `#work-next` |
+| 6 | Contact | `ContactPane` | `#contact` |
 
 `TextPane` takes `label` and `paragraph` as optional, so passing `heading`
 alone gives a heading-only pane in the identical type style as every other
-section header — the style is defined once and reused rather than copied.
+section header. That type lives once, as classes in `index.css`
+(`.pane-eyebrow`, `.pane-heading`, `.pane-paragraph`, `.pane-link`), shared by
+`TextPane`, `ContactPane` and the work panes, which need media queries on top
+of it.
+
+The content panel clips **sideways only** (`overflow-x: clip`, `overflow-y:
+visible`). The parked panes at ±100% stay hidden, but a work pane's phone can
+rise out of the panel's top edge into the squares strip. `clip` rather than
+`hidden` is what allows that, because `hidden` on one axis forces the other to
+`auto`. It also means the panel is never a scroll container, so focusing a link
+in a parked pane can't scroll the panes sideways.
+
+`onSettledPaneChange` reports which pane is settled (fully arrived and not yet
+leaving), or `null` mid-handoff, using `settledPaneAt` in `handoff.ts`. It
+fires only on change, and never in the reduced-motion branch.
 
 #### The squares slice
 
@@ -125,8 +159,10 @@ pane 0 │  0 ──► 1  │ pane 1 │  1 ──► 2  │ pane 2
 
 Within one handoff the outgoing pane exits over `[0, handoffMidpoint]` and the
 incoming one arrives over `[handoffMidpoint, paneSettledAt]`. Verified against
-the real `paneKeyframes` output for the current 4 panes: inputs are monotonic
-and **never more than one pane is in motion** at any progress.
+the real `paneKeyframes` output for the current 7 panes at the current pacing
+(20,000 samples across the range): inputs are monotonic, **never more than one
+pane is in motion** at any progress, and `settledPaneAt` returns a pane exactly
+when that pane sits at 0% with nothing else moving, and `null` otherwise.
 
 #### Every pane gets a real stop
 
@@ -140,36 +176,63 @@ straight past them without the text ever settling.
 | pane | rest |
 | --- | --- |
 | intro | 70vh |
-| what we do | 88vh |
-| watch this space | 88vh |
-| contact | 88vh |
+| what we do | 80vh |
+| NearEmpty, Netti, Climber | 80vh each |
+| what's next | 80vh |
+| contact | 80vh |
 
 The middle and last panes get a little more than `scrollPerHold` because the
-tail of the handoff that delivers them — the `1 - paneSettledAt` remainder — is
-also time at rest. The first pane has no arriving handoff, so it gets exactly
-its hold.
+tail of the handoff that delivers them — the `1 - paneSettledAt` remainder,
+10vh at the current 100vh handoff — is also time at rest. The first pane has
+no arriving handoff, so it gets exactly its hold.
 
 #### Pacing knobs
 
-All props: `squaresSlice` (0.3), `scrollPerHandoff` (180vh), `scrollPerHold`
+All props: `squaresSlice` (0.3), `scrollPerHandoff` (100vh), `scrollPerHold`
 (70vh), `handoffMidpoint` (0.45), `paneSettledAt` (0.9), `ease`.
 
 Total stage height is `100vh + (panes x scrollPerHold) + ((panes - 1) x
-scrollPerHandoff)` — **920vh** for the current four. Every pane added costs
-another 250vh; trim `scrollPerHandoff` if the page starts feeling long.
+scrollPerHandoff)` — **1190dvh** for the current seven. Every pane costs
+`scrollPerHold + scrollPerHandoff` = 170vh.
+
+`scrollPerHandoff` was 180vh. That gave 920dvh for four panes, but 1670dvh for
+seven, which was too long, so it dropped to 100vh: 29% shorter, and only 270dvh
+more than the old four-pane page. Each pane slides out over 45vh and the next
+slides in over 45vh. The holds are unchanged, so every pane still gets a real
+stop.
 
 #### Nav links and `paneAnchors`
 
 The panes live inside a pinned frame, so a plain `#id` on a pane would jump to
 the frame rather than to the scroll position where that pane is on screen.
-`paneAnchors` takes an id per pane and drops a zero-size anchor into the outer
-spacer at `i * (scrollPerHold + scrollPerHandoff)` — the start of that pane's
-hold phase, which is after it has finished arriving.
+`paneAnchors` takes an id per pane (index-aligned with `panes`) and drops a
+zero-size anchor into the outer spacer at `paneRestStart(i)` =
+`i * (scrollPerHold + scrollPerHandoff)`, the start of that pane's hold phase,
+which is after it has finished arriving.
 
-For the contact pane that puts the anchor at 750vh of an 820vh runway, i.e.
-progress 0.915, where the pane measures exactly `0%` — fully settled. The jump
-is instant rather than smooth, because `index.css` deliberately keeps
-`scroll-behavior: auto`.
+The runway is 1090dvh (1190 minus the 100dvh frame), and each unit is 170dvh:
+
+| anchor | pane | offset | progress | settles from |
+| --- | --- | --- | --- | --- |
+| `#work` | 2 NearEmpty | 340dvh | 0.3119 | 330dvh |
+| `#work-netti` | 3 Netti | 510dvh | 0.4679 | 500dvh |
+| `#work-climber` | 4 Climber | 680dvh | 0.6239 | 670dvh |
+| `#work-next` | 5 What's next | 850dvh | 0.7798 | 840dvh |
+| `#contact` | 6 Contact | 1020dvh | 0.9358 | 1010dvh |
+
+"Settles from" is `(i - 1) x 170 + 70 + 100 x 0.9`, where the arriving handoff
+reaches `paneSettledAt`. Every anchor sits 10dvh after its pane settles, so
+each one lands on a pane at exactly `0%`. Checked in the browser at 1440x900:
+the nav's Contact link landed at 1020dvh (progress 0.9358), Work at 340dvh, and
+the rail's Climber segment at 680dvh. The jump is instant rather than smooth,
+because `index.css` deliberately keeps `scroll-behavior: auto`.
+
+The nav is **Work, NearEmpty, Netti, Climber, Contact**. Work goes to `#work`
+(the NearEmpty pane), Contact to `#contact`, and the three app links go to
+their own sites, as before. Under 480px the tracking, gaps and the header's
+right padding tighten (`.site-header` and `.header-nav` in `index.css`); at
+375px the five need 266px of the 275px beside the mark. Under 375px the labels
+drop from 11px to 10px. Past that, the nav scrolls sideways.
 
 The **header logo mark** is a back-to-top link — click it from anywhere and you
 return to the full-size logo at the top of the page. It's an `<a>` whose click
@@ -183,6 +246,110 @@ per keyframe *segment*, not across the whole range, so an aggressive ease-out
 like `[0.16, 1, 0.3, 1]` is ~95% complete a fifth of the way through a cycle —
 the outgoing pane visually finishes leaving long before the midpoint and the
 rest of that window becomes dead scroll. Keep any easing gentle.
+
+## Selected work
+
+Panes 2-5 of the stage (`WorkPane.tsx`, content in `lib/work.ts`, layout in
+`WorkPane.css`): one per app, then What's next.
+
+### Layout
+
+Desktop (max-width 1180): copy on the left — "Selected work · 01 / 04", the
+icon (52px, radius 12) beside the name as the `h2`, the tagline, the
+description, the action row — then the four-segment progress rail. Each rail
+segment links to that pane's anchor; the lit one is `aria-current`.
+
+The phone (300px wide, 1px `rgba(255,255,255,0.24)` border, radius 46, 9px
+padding, screen radius 37) is positioned against the whole pane, not the copy.
+Its column runs from 54px above the panel down to the panel's bottom edge, and
+the phone is pushed to the bottom of it, finishing 28px into the footer band.
+So it always runs behind the footer, and it rises **up to** 54px into the
+squares strip:
+
+| window height | phone top vs panel |
+| --- | --- |
+| ≤ ~860px | 54px above (capped; the bottom is cropped) |
+| 900px | 27px above |
+| ≥ ~940px | at or below the panel top |
+
+The cap comes from a flex quirk: `margin-top: auto` with no free space is 0, so
+when the column is shorter than the phone, the phone's top stays put and its
+bottom is what gets cropped. What's next shows an empty 300px square with a
+10px white border instead, centred in the visible pane.
+
+Between 700 and 959px the phone is 250px and the rail shows numbers only.
+
+Phones (under 700px): one top-aligned column. The rail moves to the top as
+numbers; the description (except What's next's) and the "iPhone · Free"
+eyebrow drop; the name is 32px with a 40px icon; the tagline is 17px; the
+action row wraps. The phone is 210px, centred under the copy with the screen
+buttons to its left, and cropped by the footer: the pane reaches past its
+footer padding to the panel's bottom edge and clips there. Checked at 375x812:
+nothing overflows, including the five-link nav.
+
+### Action row
+
+Apple's badge, unmodified, 48px tall (`public/shared/`), linking to the store;
+then "Visit <App>" in the `.pane-link` style (relative for on-site pages,
+absolute for netti-app.com); then "iPhone · Free" as an eyebrow. Netti adds a
+"Coming soon to Android" marker beside the badge. Climber isn't released, so
+it has a "Coming soon" tag beside its name (1px `#FFCE3A`) and a "Coming soon
+to the App Store" marker in the badge's place, carrying
+`data-go-live="app-store-badge"`. Markers are plain text, not links.
+
+The copy column is 640px rather than the paragraph's 600 so Netti's row
+(badge, marker, Visit, eyebrow: about 614px) fits on one line at full width.
+
+### The screens
+
+Three per app, played like a short clip: a 500ms cross-fade every 2.6s
+(`SCREEN_HOLD_MS`). The incoming screen fades in over the outgoing one, which
+stays fully visible underneath until it's covered, so there's no grey dip
+halfway. Only the settled pane plays (`active`, from `onSettledPaneChange`), so
+nothing cycles mid-handoff or off screen. Hovering the phone with a mouse
+pauses it (pointer type is checked: a tap fires `pointerenter` with no
+reliable `pointerleave`, which would pause a phone for good). Clicking
+advances. The three 10px square buttons (44px hit targets) jump to a screen
+and restart its 2.6s. With `prefers-reduced-motion` nothing autoplays.
+
+| app | screens (in order) | source |
+| --- | --- | --- |
+| NearEmpty | car setup, prices, map | NearEmpty repo `docs/screenshots/website/` (05, 06, 09), iPhone 18 Pro, 17 Nov |
+| Netti | salary, take home, breakdown | Netti 3.2.1 native, Screenshots scheme run of 19 Nov (dark): `firstrun-1-1`, `takehome-1`, `takehome-2` |
+| Climber | home, level, results | Climber repo `docs/screenshots/`: `home-open-after`, `level-after` (26 Nov), `phase3/results` (22 Nov) |
+
+NearEmpty and Netti are 1206x2622 captures resized to 560px wide (2x the
+280px screen), WebP q82. Climber's are 393x852, kept as lossless WebP without
+upscaling (see Open TODOs). Icons are 128px WebP from each app's 1024px icon.
+The copies in `public/nearempty/assets/screenshots/` (13 Nov) and
+`public/climber/assets/screenshots/` (22 Nov) are older and untouched; they
+belong to those sites. Netti's raw captures sit uncommitted in the Netti repo's
+`ios-native/design/screenshots/` (only the overview sheets are committed);
+`tools/screenshots.sh` there makes them again.
+
+### Squares take on the app's colours
+
+`ScrollHandoffSection` reports the settled pane; `App.tsx` keeps the last
+settled one and hands the hero its palette, so the squares don't flash back to
+white between two apps:
+
+| pane | accents | |
+| --- | --- | --- |
+| NearEmpty | `62,227,107` `255,181,71` | plus white |
+| Netti | `38,212,235` | plus white — AccentColor's dark value in the Netti repo; the light value is navy and vanishes on black |
+| Climber | `255,107,139` `255,206,58` `76,141,255` | plus white |
+| everything else, What's next included | RGB primaries | plus white (today's look) |
+
+Each square has three stable random draws made once at generation: `hue`
+picks its accent, `tintPick` decides whether a white square joins the tint
+(`whiteShare`, 0.4 for app palettes), and its opacity keeps its place within
+the range when the ceiling moves. App palettes raise the ceiling from 0.28 to
+0.8. That looks high, but the hero has faded the whole squares layer to half
+opacity by the time the stage is on screen (`1 - shrink * 0.5`), so tinted
+squares land at about 0.4 on screen; at a 0.5 ceiling the tint barely read.
+Tuned by eye at 1440x900. The colour cross-fades over 800ms
+(`SQUARE_TINT_MS`); position, size, stroke and physics never change. Under
+`DEFAULT_PALETTE` every square gets exactly its original colour and opacity.
 
 ## The fixed footer
 
@@ -246,9 +413,9 @@ pinned frame runs past the fold while the bar is showing.
 
 All four have to use the **same** unit. Mixing them would leave the real runway
 different from the one the anchor offsets were computed against, and the nav
-anchors would stop landing on a settled pane. Verified at 375x812: hero and
-frame 812px, stage 7470px (920dvh), contact anchor 6090px (750dvh), anchor
-progress still exactly 0.915.
+anchors would stop landing on a settled pane. Verified at 375x812 after the
+pacing change: `#work` landed at 3573px, i.e. 812px of hero plus 340dvh
+(2760.8px). The stage is 1190dvh (9662.8px at that height).
 
 ## Reduced motion
 
@@ -256,8 +423,13 @@ progress still exactly 0.915.
 
 - The hero skips the boot sequence and renders the fully-revealed end state,
   with no RAF loop running (no cursor physics, no drift).
-- The handoff section drops the pinning and scrubbing entirely — the two panes
-  just stack as ordinary sections.
+- The handoff section drops the pinning and scrubbing entirely. All seven panes
+  stack as ordinary sections, each carrying its anchor id.
+- The work panes' phones join the flow, uncropped: beside the copy on
+  desktop, under it on phones, where the description comes back because a
+  stacked page has no panel height to save. No screen autoplays (clicks and
+  the screen buttons still work), and the squares keep the default palette
+  because the stage never reports a settled pane in this branch.
 - `index.css` clamps any remaining animation/transition durations.
 
 ## Deployment
@@ -305,6 +477,12 @@ its homepage's opening comment covers the name and going live). GitHub Pages
 serves only the root `404.html`, which hands a miss under an app's folder to
 that app's own `404.html`: an app with a 404 page goes in its `apps` list.
 
+Apple's App Store badge now lives at `public/shared/app-store-badge.svg`,
+shared by NearEmpty's page and the home page's work panes; NearEmpty's
+`index.html` points at `../shared/app-store-badge.svg`. A fresh copy from
+Refuelr-website brings its own `assets/icons/` badge back, which also works,
+but keep the shared path if you can so there's one copy.
+
 `public/climber/privacy.html` is the address the game and App Store Connect
 link to, so it must not move. Its wording is the policy; change it only as a
 policy change, with a new "Last updated" date.
@@ -343,18 +521,19 @@ the domain's DNS to Vercel. `base: './'` needs no change.
 
 ## Open TODOs
 
-- **Selected Work is parked, not deleted.** The rail was replaced with a
-  "Watch this space, more information coming soon!" pane. `WorkPane`,
-  `PLACEHOLDER_WORK` and the `.work-rail` styles are all still in the tree —
-  put `<WorkPane />` back into the `panes` array in `App.tsx` to restore it,
-  then swap the four placeholder cards for real case studies via the
-  `workItems` prop or by editing `PLACEHOLDER_WORK`.
-- **Work and About nav links are parked.** The header links the apps
-  (NearEmpty, Netti, Climber) and Contact, which resolves to the contact pane
-  via `paneAnchors`. Add Work and About back to `navItems` in `App.tsx` once
-  there's content behind them. Under 480px wide the nav's gap and tracking
-  tighten so the four fit a 375px phone (`.header-nav` in `index.css`); past
-  that it scrolls sideways.
+- **Climber's screens are 1x.** The newest Climber captures (26 Nov home and
+  level, 22 Nov results) are 393x852, so on a 2x screen they're drawn about
+  1.4x up and look a little soft next to NearEmpty and Netti. The Climber
+  repo's `tools/capture_home.gd` and `tools/capture_screens.gd` take them;
+  shooting at 2x (or 3x) and swapping the three files in `public/work/climber/`
+  fixes it. The results screen also predates the 26 Nov 3px body outline.
+- **When Climber ships:** add `storeUrl` to its entry in `src/lib/work.ts`.
+  The "Coming soon" tag and marker disappear and the badge appears. The marker
+  carries `data-go-live="app-store-badge"`, like the Climber site, so a search
+  finds every place to change.
+- **About is parked.** The nav has Work and Contact (both via `paneAnchors`)
+  plus the three app links. Add About to `navItems` in `App.tsx` once there's
+  content behind it.
 - **All three spec/source discrepancies are now resolved in favour of the
   spec.** The border is pushable blocks rather than a static shape (see below),
   the background squares share one opacity range (`SQUARE_OPACITY_MIN/MAX`,

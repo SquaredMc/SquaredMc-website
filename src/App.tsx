@@ -1,43 +1,74 @@
+import { useCallback, useState } from "react"
 import SquaredMcIntroHero from "./components/SquaredMcIntroHero"
 import HeroCopy from "./components/HeroCopy"
 import ScrollHandoffSection, {
     TextPane,
     ContactPane,
 } from "./components/ScrollHandoffSection"
+import { WorkPane, NextPane } from "./components/WorkPane"
 import { SQUARES_SLICE, FOOTER_HEIGHT } from "./lib/layout"
+import { DEFAULT_PALETTE, type SquarePalette } from "./lib/palette"
+import { NEXT_ANCHOR, WORK_APPS } from "./lib/work"
+
+/** Stage index of the first work pane: after the intro and "What we do". */
+const FIRST_WORK_PANE = 2
 
 export default function App() {
+    // The stage reports which pane is settled, or null mid-handoff. Only a
+    // settled work pane plays its screens; the squares keep the colours of the
+    // last settled pane through a handoff, so they don't flash back to white
+    // between two apps.
+    const [settled, setSettled] = useState<number | null>(0)
+    const [lastSettled, setLastSettled] = useState(0)
+    const onSettledPaneChange = useCallback((i: number | null) => {
+        setSettled(i)
+        if (i !== null) setLastSettled(i)
+    }, [])
+
+    // Work panes tint the squares; every other pane, What's next included,
+    // gets today's white plus RGB primaries.
+    const palette: SquarePalette =
+        WORK_APPS[lastSettled - FIRST_WORK_PANE]?.palette ?? DEFAULT_PALETTE
+
     return (
         <>
             {/* Animated hero. Everything below it is plain content — the hero's
                 scroll-shrink reads window.scrollY and needs that content to
                 exist for there to be anything to scroll through. */}
             <SquaredMcIntroHero
-                // Work and About are parked until there's real content behind
-                // them. Contact scrolls to the contact pane — see paneAnchors.
+                // Work and Contact scroll to their panes — see paneAnchors.
+                // About is parked until there's real content behind it.
                 // The on-site app links are relative ("nearempty/", not
                 // "/nearempty/") for the same reason vite.config.ts uses base
                 // './': they have to resolve on squaredmc.com and on the
                 // github.io project-path fallback. Netti lives on its own
                 // domain, so its link is absolute.
                 navItems={[
+                    { label: "Work", href: "#work" },
                     { label: "NearEmpty", href: "nearempty/" },
                     { label: "Netti", href: "https://netti-app.com/" },
                     { label: "Climber", href: "climber/" },
                     { label: "Contact", href: "#contact" },
                 ]}
                 squaresCompressTo={SQUARES_SLICE}
+                palette={palette}
             />
 
             {/* One pinned stage for all the copy. Panes hand off horizontally;
                 nothing scrolls vertically past anything else.
 
-                The Selected Work rail is parked, not deleted — `WorkPane` and
-                `PLACEHOLDER_WORK` are still there. Drop <WorkPane /> back into
-                this array to bring it back. */}
+                paneAnchors is index-aligned with panes: each id becomes an
+                anchor at the scroll offset where that pane has settled. */}
             <ScrollHandoffSection
                 squaresSlice={SQUARES_SLICE}
-                paneAnchors={[undefined, undefined, undefined, "contact"]}
+                onSettledPaneChange={onSettledPaneChange}
+                paneAnchors={[
+                    undefined,
+                    undefined,
+                    ...WORK_APPS.map((app) => app.anchor),
+                    NEXT_ANCHOR,
+                    "contact",
+                ]}
                 panes={[
                     <HeroCopy key="intro" />,
                     <TextPane
@@ -46,12 +77,15 @@ export default function App() {
                         heading="We build the version we wish existed."
                         paragraph="Every project starts the same way — something we use every day gets in its own way, and nobody has fixed it properly. So we do."
                     />,
-                    // Heading-only, so it lands in the identical type style
-                    // as the other section headers.
-                    <TextPane
-                        key="soon"
-                        heading="Watch this space, more information coming soon!"
-                    />,
+                    ...WORK_APPS.map((app, i) => (
+                        <WorkPane
+                            key={app.anchor}
+                            app={app}
+                            index={i}
+                            active={settled === FIRST_WORK_PANE + i}
+                        />
+                    )),
+                    <NextPane key="next" index={WORK_APPS.length} />,
                     <ContactPane key="contact" />,
                 ]}
             />

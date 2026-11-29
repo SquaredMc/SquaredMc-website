@@ -216,7 +216,8 @@ p {
   font-size: 15px;
 }
 
-/* Apple's official badge (assets/icons/app-store-badge.svg), unmodified.
+/* Apple's official badge (../shared/app-store-badge.svg, shared with the
+   home page's Selected work panes), unmodified.
    Apple's rules: at least 40px tall, clear space of a quarter of its height. */
 .app-store-badge {
   display: inline-block;

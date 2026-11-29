@@ -20,6 +20,9 @@
  * - Every block carries a small BLOCK_BLEED outset so neighbours overlap;
  *   without it the seams between blocks read as a grid of thin dark lines.
  * - The logo's outer glow (a three-layer white box-shadow) has been removed.
+ * - The squares take a `palette`: each one keeps its position, size, stroke
+ *   and physics, and only its border colour changes, cross-fading over
+ *   SQUARE_TINT_MS. App.tsx swaps palettes as the Selected work panes settle.
  *
  * NOTE ON THE FILENAME: in Framer this file existed under two spellings at
  * different points (`SquaredMcIntroHero.tsx` and `SquareMcIntroHero.tsx`,
@@ -61,6 +64,7 @@
  */
 
 import { useState, useMemo, useEffect, useRef } from "react"
+import { DEFAULT_PALETTE, type SquarePalette } from "../lib/palette"
 
 // ── Border ──────────────────────────────────────────────────────────────────
 const BORDER_PATH = "M290 10H10V290H290V10ZM300 300H0V0H300V300Z"
@@ -411,6 +415,10 @@ const LOGO_FADE_DUR = 0.8
 const SQUARE_OPACITY_MIN = 0.04
 const SQUARE_OPACITY_MAX = 0.28
 
+// How long the squares take to cross-fade to a new palette's colours. Colour
+// only: nothing about a square's motion changes with the palette.
+const SQUARE_TINT_MS = 800
+
 // ── Background square physics ────────────────────────────────────────────────
 const PUSH_RADIUS = 160
 const PUSH_STRENGTH = 22
@@ -439,8 +447,37 @@ type FSquare = {
     x: number
     y: number
     op: number
+    /** Default colour, "r,g,b": white, or one of the RGB primaries. */
     color: string
     sw: number
+    /** Whether this is one of the white squares (rather than a coloured one). */
+    white: boolean
+    /** Stable 0-1 pick of which palette accent this square takes. */
+    hue: number
+    /** Stable 0-1 draw against a palette's whiteShare (white squares only). */
+    tintPick: number
+}
+
+/**
+ * The colour a square is drawn in under `palette`, as an rgba() string.
+ *
+ * Coloured squares always take an accent; white ones only when their tintPick
+ * falls inside the palette's whiteShare. A tinted square's opacity is moved to
+ * the same place in the palette's range as it had in the base one, so the
+ * spread of faint-to-bright squares survives the tint. Under DEFAULT_PALETTE
+ * this gives exactly the original colours and opacities.
+ */
+function squareColor(sq: FSquare, palette: SquarePalette): string {
+    const tinted = !sq.white || sq.tintPick < palette.whiteShare
+    if (!tinted) return `rgba(255,255,255,${sq.op.toFixed(2)})`
+    const { accents } = palette
+    const color = accents[Math.floor(sq.hue * accents.length)] ?? sq.color
+    const max = palette.opacityMax ?? SQUARE_OPACITY_MAX
+    const op =
+        SQUARE_OPACITY_MIN +
+        ((sq.op - SQUARE_OPACITY_MIN) * (max - SQUARE_OPACITY_MIN)) /
+            (SQUARE_OPACITY_MAX - SQUARE_OPACITY_MIN)
+    return `rgba(${color},${op.toFixed(2)})`
 }
 type BgPhysics = {
     ox: number
@@ -491,6 +528,12 @@ export interface SquaredMcIntroHeroProps {
     squaresRevealDelay?: number
     /** Seconds for the squares to fade from 0 to full opacity once they start appearing. */
     squaresRevealDuration?: number
+    /**
+     * Colours for the floating squares. Changing it cross-fades every square's
+     * border to the new colours; nothing else about the squares changes.
+     * Defaults to white plus RGB primaries.
+     */
+    palette?: SquarePalette
 }
 
 export default function SquaredMcIntroHero({
@@ -507,6 +550,7 @@ export default function SquaredMcIntroHero({
     squaresRevealDuration = 1.3, // seconds for squares to reach full opacity
     whiteSquareCount = 42, // 12 original + half of the 60 colored ones converted
     coloredSquareCount = 30, // 60 halved — total stays 72, same as before
+    palette = DEFAULT_PALETTE,
 }: SquaredMcIntroHeroProps) {
     const [animKey] = useState(0)
     const prefersReducedMotion = usePrefersReducedMotion()
@@ -544,7 +588,7 @@ export default function SquaredMcIntroHero({
         const rnd = (a: number, b: number) => a + Math.random() * (b - a)
         const pick = <T,>(arr: T[]) =>
             arr[Math.floor(Math.random() * arr.length)]
-        const rgbPrimaries = ["255,0,0", "0,255,0", "0,0,255"]
+        const rgbPrimaries = DEFAULT_PALETTE.accents
         const swOptions = [0.5, 0.75, 1, 1.5, 2, 2.5, 3]
 
         const whites = Array.from({ length: whiteSquareCount }, (_, i) => ({
@@ -555,17 +599,28 @@ export default function SquaredMcIntroHero({
             op: rnd(SQUARE_OPACITY_MIN, SQUARE_OPACITY_MAX),
             color: "255,255,255",
             sw: pick(swOptions),
+            white: true,
+            hue: Math.random(),
+            tintPick: Math.random(),
         }))
 
-        const rgbs = Array.from({ length: coloredSquareCount }, (_, i) => ({
-            id: whiteSquareCount + i,
-            size: rnd(18, 200),
-            x: rnd(2, 90),
-            y: rnd(2, 90),
-            op: rnd(SQUARE_OPACITY_MIN, SQUARE_OPACITY_MAX),
-            color: pick(rgbPrimaries),
-            sw: pick(swOptions),
-        }))
+        const rgbs = Array.from({ length: coloredSquareCount }, (_, i) => {
+            // The primary is picked from `hue`, the same draw squareColor uses
+            // to pick an accent, so DEFAULT_PALETTE reproduces it exactly.
+            const hue = Math.random()
+            return {
+                id: whiteSquareCount + i,
+                size: rnd(18, 200),
+                x: rnd(2, 90),
+                y: rnd(2, 90),
+                op: rnd(SQUARE_OPACITY_MIN, SQUARE_OPACITY_MAX),
+                color: rgbPrimaries[Math.floor(hue * rgbPrimaries.length)],
+                sw: pick(swOptions),
+                white: false,
+                hue,
+                tintPick: 1,
+            }
+        })
 
         return [...whites, ...rgbs]
     }, [whiteSquareCount, coloredSquareCount])
@@ -899,8 +954,12 @@ export default function SquaredMcIntroHero({
             )}
 
             {/* ── Sticky header — fades in as logo fades out ───────────────────── */}
+            {/* Padding and gap live in index.css (.site-header) so a phone
+                can tighten them — five nav links have to fit beside the mark
+                at 375px. */}
             <header
                 ref={headerRef}
+                className="site-header"
                 style={{
                     position: "fixed",
                     top: 0,
@@ -913,8 +972,6 @@ export default function SquaredMcIntroHero({
                     borderBottom: "1px solid rgba(255,255,255,0.08)",
                     display: "flex",
                     alignItems: "center",
-                    padding: "0 28px",
-                    gap: 16,
                     zIndex: 40,
                     opacity: prefersReducedMotion ? 1 : 0,
                     pointerEvents: "none",
@@ -969,23 +1026,12 @@ export default function SquaredMcIntroHero({
                         ))
                     )}
                 </a>
-                {/* Gap and letter-spacing live in index.css (.header-nav),
-                    because a phone needs them tighter and an inline style
-                    can't take a media query. */}
+                {/* The links' type, gap and letter-spacing live in index.css
+                    (.header-nav), because a phone needs them tighter and an
+                    inline style can't take a media query. */}
                 <nav className="header-nav">
                     {navItems.map((item) => (
-                        <a
-                            key={item.label}
-                            href={item.href}
-                            style={{
-                                color: "rgba(255,255,255,0.5)",
-                                fontSize: 11,
-                                textTransform: "uppercase",
-                                textDecoration: "none",
-                                whiteSpace: "nowrap",
-                                flexShrink: 0,
-                            }}
-                        >
+                        <a key={item.label} href={item.href}>
                             {item.label}
                         </a>
                     ))}
@@ -1017,7 +1063,14 @@ export default function SquaredMcIntroHero({
                             top: `${sq.y}%`,
                             width: sq.size,
                             height: sq.size,
-                            border: `${sq.sw}px solid rgba(${sq.color},${sq.op.toFixed(2)})`,
+                            borderWidth: sq.sw,
+                            borderStyle: "solid",
+                            borderColor: squareColor(sq, palette),
+                            // Colour only. The transform is written straight
+                            // to the DOM by the physics loop and isn't part of
+                            // this style object, so a palette change never
+                            // touches it.
+                            transition: `border-color ${SQUARE_TINT_MS}ms ease`,
                             willChange: "transform",
                         }}
                     />
